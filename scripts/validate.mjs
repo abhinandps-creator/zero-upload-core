@@ -6,7 +6,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const fail = [];
 const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
 const tools = JSON.parse(read("tools.json"));
-const supported = new Set(["image","heic","ico","compress","passport","unit","jsoncsv","timezone","text","timestamp"]);
+const supported = new Set(["image","heic","ico","compress","passport","unit","jsoncsv","timezone","text","timestamp","hub"]);
 if (!Array.isArray(tools) || tools.length < 20) fail.push("tools.json must contain at least 20 tool definitions");
 const slugs = new Set();
 for (const tool of tools) {
@@ -24,7 +24,7 @@ for (const tool of tools) {
     if (!html.includes("Frequently asked questions")) fail.push("Missing FAQ section: " + tool.slug);
   }
 }
-for (const file of ["index.html","home.js","app.js","style.css","favicon.svg","robots.txt","sitemap.xml","llms.txt","wrangler.toml","_headers","about/index.html","how-it-works/index.html","contact/index.html","privacy/index.html","terms/index.html","404.html"]) {
+for (const file of ["index.html","home.js","app.js","developer-tools.js","calculators.js","sw.js","manifest.webmanifest","style.css","favicon.svg","robots.txt","sitemap.xml","llms.txt","wrangler.toml","_headers","about/index.html","how-it-works/index.html","contact/index.html","privacy/index.html","terms/index.html","404.html"]) {
   if (!fs.existsSync(path.join(root,file))) fail.push("Missing required file: " + file);
 }
 const sitemap = read("sitemap.xml");
