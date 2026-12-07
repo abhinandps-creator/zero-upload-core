@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   validate:
-    name: Validate static site
+    name: Validate static site and tool logic
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -24,10 +24,14 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check app.js
+          node --check tool-core.js
           node --check home.js
           node --check developer-tools.js
           node --check calculators.js
           node --check sw.js
           node --check scripts/validate.mjs
-      - name: Validate every generated route and SEO asset
+          node --check scripts/core.test.cjs
+      - name: Test shared conversion and calculation logic
+        run: node --test scripts/core.test.cjs
+      - name: Validate every route, internal link and SEO asset
         run: node scripts/validate.mjs
