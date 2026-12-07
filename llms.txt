@@ -1,0 +1,41 @@
+# ZeroUpload
+
+> Browser-based file converters and calculators.
+
+ZeroUpload provides free online utilities for image conversion, image compression, image resizing, unit conversion, CSV and JSON conversion, time conversion, URL encoding and Base64 text conversion.
+
+## Privacy and operation
+
+The tools are designed to process selected files and input data locally in the visitor's browser. Some optional format support may download a public client-side library from a CDN. Hosting requests may still create ordinary server logs.
+
+## Tool directory
+
+- https://zeroupload.online/webp-to-png/
+- https://zeroupload.online/webp-to-jpg/
+- https://zeroupload.online/heic-to-jpg/
+- https://zeroupload.online/png-to-jpg/
+- https://zeroupload.online/png-to-webp/
+- https://zeroupload.online/jpg-to-png/
+- https://zeroupload.online/jpg-to-webp/
+- https://zeroupload.online/png-to-ico/
+- https://zeroupload.online/compress-jpg-to-50kb/
+- https://zeroupload.online/compress-image-to-100kb/
+- https://zeroupload.online/resize-image-for-passport/
+- https://zeroupload.online/cm-to-inches/
+- https://zeroupload.online/inches-to-cm/
+- https://zeroupload.online/kg-to-lbs/
+- https://zeroupload.online/lbs-to-kg/
+- https://zeroupload.online/sq-ft-to-cents/
+- https://zeroupload.online/sq-m-to-sq-ft/
+- https://zeroupload.online/json-to-csv/
+- https://zeroupload.online/csv-to-json/
+- https://zeroupload.online/ist-to-est/
+- https://zeroupload.online/url-encoder-decoder/
+- https://zeroupload.online/text-to-base64/
+- https://zeroupload.online/unix-timestamp-converter/
+
+## Policies
+
+- https://zeroupload.online/privacy/
+- https://zeroupload.online/terms/
+- https://zeroupload.online/contact/
