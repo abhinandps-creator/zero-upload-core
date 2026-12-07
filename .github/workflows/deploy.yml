@@ -23,6 +23,9 @@ jobs:
         run: |
           node --check app.js
           node --check home.js
+          node --check developer-tools.js
+          node --check calculators.js
+          node --check sw.js
           node --check scripts/validate.mjs
       - name: Validate every generated route and SEO asset
         run: node scripts/validate.mjs
