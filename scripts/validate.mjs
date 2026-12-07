@@ -30,6 +30,9 @@ for (const file of ["index.html","home.js","app.js","developer-tools.js","calcul
 const home = read("index.html");
 for (const slug of slugs) if (!home.includes('href="/' + slug + '/"')) fail("Homepage missing crawlable link for " + slug);
 for (const slug of ["developer-tools","calculators"]) if (!slugs.has(slug)) fail("Toolkit missing from tools.json: " + slug);
+const homepage = read("index.html");
+for (const action of ["json","base64","url","jwt","uuid","hash","password","regex","color","html","timestamp","lorem","slug","diff","csv"]) if (!homepage.includes("/developer-tools/?tool=" + action)) fail("Homepage missing developer tool deep link: " + action);
+for (const action of ["percent","discount","gst","emi","simple","compound","age","date","bmi","cagr","margin","tip"]) if (!homepage.includes("/calculators/?calculator=" + action)) fail("Homepage missing calculator deep link: " + action);
 const sitemap = read("sitemap.xml");
 for (const slug of slugs) if (!sitemap.includes("https://zeroupload.online/" + slug + "/")) fail.push("Sitemap missing " + slug);
 if (!sitemap.includes("https://zeroupload.online/")) fail.push("Sitemap missing homepage");
