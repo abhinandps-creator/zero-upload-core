@@ -178,3 +178,5 @@
   .closing-section { align-items: flex-start; flex-direction: column; padding-top: 48px; padding-bottom: 50px; }
   .home-footer .foot { display: block; }
 }
+
+.tool-group__meta{display:flex;align-items:center;gap:13px}.tool-group__more{color:#4263d6;font-size:11px;font-weight:850;text-decoration:none}.tool-group__more:hover{text-decoration:underline}@media(max-width:680px){.tool-group__meta{gap:8px;flex-direction:column;align-items:flex-end}}
