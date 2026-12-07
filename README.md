@@ -16,7 +16,6 @@ Browser-based file converters and calculators deployed as Cloudflare Workers Sta
 - Installable PWA foundation with a small offline app shell and local service-worker cache.
 - Responsive tool directory with client-side search, 404 page, About, How it Works, Contact, Privacy and Terms pages.
 - XML sitemap, robots.txt, llms.txt and SoftwareApplication structured data.
-- Cloudflare deployment workflow under `.github/workflows/deploy-zeroupload.yml`.
 
 ## Browser-only processing and privacy
 
@@ -24,29 +23,37 @@ The conversion engine runs in the visitor's browser. ZeroUpload has no file-proc
 
 Some operations have limitations: JPG cannot retain transparency; canvas compression can miss a target size; passport resizing does not validate official photo criteria; browser support varies; CSV/JSON conversions expect tabular records. Keep source files and review outputs before important use.
 
-## Deploy to Cloudflare
+## Deploy to Cloudflare without GitHub secrets
 
-This is a standalone repository for ZeroUpload. All site files live at the repository root; it contains no DocuWorko project files.
+Production deployment is handled by **Cloudflare Workers Builds**, which connects Cloudflare directly to this GitHub repository. GitHub Actions does not need a Cloudflare API token or account ID secret.
 
-The GitHub Actions workflow at `.github/workflows/deploy.yml` validates the site on pushes to `main` and can deploy it to Cloudflare when the required repository secrets are configured. In GitHub repository settings, add these Actions secrets:
+The GitHub Actions workflow at `.github/workflows/deploy.yml` only validates JavaScript syntax, routes and SEO assets. It does not publish the site.
 
-- `CLOUDFLARE_API_TOKEN`: a Cloudflare API token with permission to deploy Workers.
-- `CLOUDFLARE_ACCOUNT_ID`: the target Cloudflare account ID.
+### One-time Cloudflare setup
 
-Then open **Actions → Validate and deploy ZeroUpload → Run workflow**. The same workflow runs automatically after changes to the ZeroUpload folder. The first deployment publishes the Worker to its `workers.dev` address.
+1. Sign in to the Cloudflare dashboard and open **Workers & Pages**.
+2. Select the existing Worker named **zeroupload-online**. This must match the `name = "zeroupload-online"` value in `wrangler.toml`.
+3. Open **Settings → Builds → Connect** and authorize the Cloudflare GitHub integration if prompted.
+4. Select the repository **abhinandps-creator/zeroupload** and production branch **main**.
+5. Set the root directory to the repository root. Leave the build command empty because this is a static site with no compile step. Set the deploy command to `npx --yes wrangler@4 deploy`.
+6. Save the settings. Pushes to `main` will then trigger Cloudflare Builds and publish the Worker. Check the build status in **Workers & Pages → zeroupload-online → Builds**.
+
+No Cloudflare credentials need to be pasted into GitHub Actions secrets. Cloudflare manages the deployment connection on its side. The first connection/authorization and build settings must still be completed in the Cloudflare dashboard.
 
 ### Connect zeroupload.online
 
-1. Add `zeroupload.online` to the same Cloudflare account and complete its nameserver/DNS setup with your registrar.
-2. In Cloudflare, open **Workers & Pages → zeroupload-online → Settings → Domains & Routes** and add `zeroupload.online` as a custom domain. Add `www.zeroupload.online` only if you want it served too.
-3. Add a redirect rule from `www` to the canonical apex domain (or choose the opposite direction and update every canonical/sitemap URL consistently).
-4. Wait for Cloudflare to provision TLS, then test the home page, one converter, the sitemap and the privacy/contact pages over HTTPS.
+The custom domain and DNS remain managed in Cloudflare:
 
-The connected Cloudflare account and DNS zone are not configured by the GitHub repository itself. The site is not live until deployment and domain setup are completed. Do not mark the domain live until these steps and the live checks succeed.
+1. Confirm that `zeroupload.online` is attached to the same Cloudflare account and its DNS is active.
+2. In **Workers & Pages → zeroupload-online → Settings → Domains & Routes**, confirm that `zeroupload.online` is attached as a custom domain. Add `www.zeroupload.online` only if you want it served too.
+3. Add a redirect rule from `www` to the canonical apex domain (or choose the opposite direction and update every canonical/sitemap URL consistently).
+4. Confirm TLS is active, then test the home page, one converter, the sitemap and the privacy/contact pages over HTTPS.
+
+The GitHub repository alone cannot connect a Cloudflare account, authorize GitHub access, or change DNS/custom-domain settings. Do not mark the domain live until Cloudflare reports a successful production deployment and the live checks succeed.
 
 ## AdSense and search launch checklist
 
-The code includes useful content pages, navigation, contact details, privacy and terms pages, crawlable URLs, structured data, robots.txt and a sitemap. That does **not** guarantee AdSense approval, indexing, rankings, traffic or a specific daily visitor count.
+The code includes useful content pages, navigation, contact details, privacy and terms pages, crawlable URLs, structured data, robots and a sitemap. That does **not** guarantee AdSense approval, indexing, rankings, traffic or a specific daily visitor count.
 
 Before applying:
 - Deploy the finished site on the real domain and test it on mobile and desktop.
