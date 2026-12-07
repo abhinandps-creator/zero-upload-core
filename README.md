@@ -4,20 +4,23 @@ Browser-based file converters and calculators deployed as Cloudflare Workers Sta
 
 ## What is included
 
-- 23 dedicated tool pages with route-specific titles, canonical URLs, descriptions, instructions and FAQs.
+- Existing dedicated tool pages plus Developer Toolkit and Calculator Toolkit landing pages with route-specific titles, canonical URLs, descriptions, instructions and FAQs.
 - Image conversion: WEBP to PNG/JPG, HEIC to JPG, PNG to JPG/WEBP/ICO and JPG to PNG/WEBP.
 - Image compression targeting 50 KB and 100 KB, with achieved size reported, and passport photo resizing presets.
 - Unit converters: cm/inches, kg/lbs, square feet/land cents and square metres/square feet.
 - Data utilities: JSON to CSV and CSV to JSON.
 - Time utilities: IST to Eastern Time and Unix timestamp conversion.
 - Text utilities: URL component encoding/decoding and UTF-8 Base64 encoding/decoding.
+- Developer Toolkit: JSON formatting, Base64 and URL encoding, JWT payload decoding (without signature verification), UUID generation, Web Crypto SHA hashing, secure random password generation, regex testing, HEX/RGB/HSL conversion, HTML entities, timestamps, slug generation, text diff, CSV-to-JSON and Lorem Ipsum.
+- Calculator Toolkit: percentage, discount, GST, EMI, simple/compound interest, age, date difference, BMI, CAGR, profit margin and tip splitting.
+- Installable PWA foundation with a small offline app shell and local service-worker cache.
 - Responsive tool directory with client-side search, 404 page, About, How it Works, Contact, Privacy and Terms pages.
 - XML sitemap, robots.txt, llms.txt and SoftwareApplication structured data.
 - Cloudflare deployment workflow under `.github/workflows/deploy-zeroupload.yml`.
 
 ## Browser-only processing and privacy
 
-The conversion engine runs in the visitor's browser. ZeroUpload has no file-processing API, account system, database or application server. Normal website delivery requests still reach Cloudflare. The HEIC tool may download an open-source decoder from jsDelivr when needed; this is a library download, not a file-upload conversion API. Keep the privacy page accurate if analytics, advertising or any other third-party script is added.
+The conversion engine runs in the visitor's browser. ZeroUpload has no file-processing API, account system, database or application server. Normal website delivery requests still reach Cloudflare. The HEIC tool currently relies on native browser decoding. If the browser cannot decode a HEIC/HEIF file, the tool explains the limitation rather than fetching a third-party CDN library. Keep the privacy page accurate if analytics, advertising or any other third-party script is added.
 
 Some operations have limitations: JPG cannot retain transparency; canvas compression can miss a target size; passport resizing does not validate official photo criteria; browser support varies; CSV/JSON conversions expect tabular records. Keep source files and review outputs before important use.
 
