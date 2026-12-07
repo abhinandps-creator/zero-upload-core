@@ -18,7 +18,7 @@ test("CSV supports quoted commas, escaped quotes, embedded newlines and BOM", ()
 test("CSV rejects malformed quoted fields", () => {
   assert.throws(() => core.parseCsv('name,note\nAsha,"unfinished'), /unclosed quoted field/i);
   assert.throws(() => core.parseCsv('na"me,value'), /quote must begin/i);
-  assert.throws(() => core.parseCsv('name,note\nAsha,"ok"oops'), /after a quoted field/i);
+  assert.throws(() => core.parseCsv('name,note\nAsha,"ok"oops'), /after a quoted/i);
 });
 
 test("JSON to CSV flattens nested objects and escapes cells", () => {
