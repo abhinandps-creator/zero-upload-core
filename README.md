@@ -32,20 +32,20 @@ The GitHub Actions workflow at `.github/workflows/deploy.yml` only validates Jav
 ### One-time Cloudflare setup
 
 1. Sign in to the Cloudflare dashboard and open **Workers & Pages**.
-2. Select the existing Worker named **zeroupload-online**. This must match the `name = "zeroupload-online"` value in `wrangler.toml`.
+2. Select the existing Worker named **zeroupload**. This matches the existing public Worker address `zeroupload.helloabhinandpsblog.workers.dev` and the `name = "zeroupload"` value in `wrangler.toml`.
 3. Open **Settings → Builds → Connect** and authorize the Cloudflare GitHub integration if prompted.
 4. Select the repository **abhinandps-creator/zeroupload** and production branch **main**.
-5. Set the root directory to the repository root. Leave the build command empty because this is a static site with no compile step. Set the deploy command to `npx --yes wrangler@4 deploy`.
-6. Save the settings. Pushes to `main` will then trigger Cloudflare Builds and publish the Worker. Check the build status in **Workers & Pages → zeroupload-online → Builds**.
+5. Set the root directory to the repository root. Leave the build command empty because this is a static site with no compile step. Set the deploy command to `npx wrangler deploy` (or keep Cloudflare's default).
+6. Save the settings. Pushes to `main` will then trigger Cloudflare Builds and publish the Worker. Check the build status in **Workers & Pages → zeroupload → Builds**.
 
-No Cloudflare credentials need to be pasted into GitHub Actions secrets. Cloudflare manages the deployment connection on its side. The first connection/authorization and build settings must still be completed in the Cloudflare dashboard.
+No Cloudflare credentials need to be pasted into GitHub Actions secrets. Cloudflare manages the deployment connection on its side and can generate the build API token automatically. The first connection/authorization and build settings must still be completed in the Cloudflare dashboard.
 
 ### Connect zeroupload.online
 
 The custom domain and DNS remain managed in Cloudflare:
 
 1. Confirm that `zeroupload.online` is attached to the same Cloudflare account and its DNS is active.
-2. In **Workers & Pages → zeroupload-online → Settings → Domains & Routes**, confirm that `zeroupload.online` is attached as a custom domain. Add `www.zeroupload.online` only if you want it served too.
+2. In **Workers & Pages → zeroupload → Settings → Domains & Routes**, confirm that `zeroupload.online` is attached as a custom domain. Add `www.zeroupload.online` only if you want it served too.
 3. Add a redirect rule from `www` to the canonical apex domain (or choose the opposite direction and update every canonical/sitemap URL consistently).
 4. Confirm TLS is active, then test the home page, one converter, the sitemap and the privacy/contact pages over HTTPS.
 
