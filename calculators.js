@@ -1,2 +1,223 @@
 "use strict";
-(()=>{const root=document.getElementById("tool"),status=document.getElementById("status");const el=(t,a={},v="")=>{const n=document.createElement(t);Object.entries(a).forEach(([k,x])=>n.setAttribute(k,x));if(v)n.textContent=v;return n;};const wrap=el("div",{class:"field"}),label=el("label",{},"Choose a calculator"),select=el("select");const kinds=[["percent","Percentage calculator"],["discount","Discount calculator"],["gst","GST calculator"],["emi","EMI / loan calculator"],["simple","Simple interest"],["compound","Compound interest"],["age","Age calculator"],["date","Date difference"],["bmi","BMI calculator"],["cagr","CAGR calculator"],["margin","Profit margin calculator"],["tip","Tip and bill split"]];kinds.forEach(([v,t])=>select.append(el("option",{value:v},t)));const requestedCalculator=new URLSearchParams(location.search).get("calculator");if(kinds.some(([v])=>v===requestedCalculator))select.value=requestedCalculator;wrap.append(label,select);root.append(wrap);const fields=el("div"),out=el("div",{class:"result"}),run=el("button",{class:"btn"},"Calculate");root.append(fields,run,out);let controls={};function add(key,title,value=""){const w=el("div",{class:"field"}),l=el("label",{},title),i=el("input",{type:"number",step:"any",value});w.append(l,i);fields.append(w);controls[key]=i;}function setup(){fields.replaceChildren();controls={};const k=select.value;if(k==="percent"){add("a","What is the percentage?","20");add("b","Of what number?","150");}if(k==="discount"){add("a","Original price","100");add("b","Discount percentage","10");}if(k==="gst"){add("a","Amount (₹ or currency units)","1000");add("b","GST rate (%)","18");}if(k==="emi"){add("a","Loan amount","100000");add("b","Annual interest rate (%)","9");add("c","Tenure (months)","12");}if(k==="simple"||k==="compound"){add("a","Principal","10000");add("b","Annual rate (%)","5");add("c","Time (years)","2");if(k==="compound")add("d","Compounding periods per year","12");}if(k==="age"||k==="date"){const w=el("div",{class:"field"});w.append(el("label",{},"Start / birth date"));const a=el("input",{type:"date"});a.value="2000-01-01";w.append(a);fields.append(w);controls.a=a;const w2=el("div",{class:"field"});w2.append(el("label",{},"End date (defaults to today)"));const b=el("input",{type:"date"});w2.append(b);fields.append(w2);controls.b=b;}if(k==="bmi"){add("a","Weight (kg)","70");add("b","Height (cm)","170");}if(k==="cagr"){add("a","Beginning value","10000");add("b","Ending value","15000");add("c","Number of years","3");}if(k==="margin"){add("a","Revenue / selling price","150");add("b","Cost","100");}if(k==="tip"){add("a","Bill amount","1000");add("b","Tip percentage","10");add("c","Number of people","2");}out.textContent="Enter values and calculate. Results are estimates; verify important financial decisions independently.";}function n(k){const v=Number(controls[k]?.value);if(!Number.isFinite(v))throw Error("Enter valid numbers in every field.");return v;}select.addEventListener("change",setup);setup();run.addEventListener("click",()=>{try{const k=select.value;let lines=[];if(k==="percent")lines=[n("a")+"% of "+n("b")+" = "+(n("a")*n("b")/100)];if(k==="discount"){const d=n("a")*n("b")/100;lines=["Discount: "+d.toFixed(2),"Final price: "+(n("a")-d).toFixed(2)];}if(k==="gst"){const tax=n("a")*n("b")/100;lines=["GST amount: "+tax.toFixed(2),"Total including GST: "+(n("a")+tax).toFixed(2)];}if(k==="emi"){const p=n("a"),r=n("b")/1200,m=n("c");if(p<0||m<=0||r<0)throw Error("Use a positive loan amount and tenure, and non-negative interest.");const emi=r===0?p/m:p*r*Math.pow(1+r,m)/(Math.pow(1+r,m)-1);lines=["Monthly EMI: "+emi.toFixed(2),"Total payment: "+(emi*m).toFixed(2),"Total interest: "+(emi*m-p).toFixed(2)];}if(k==="simple"||k==="compound"){const p=n("a"),r=n("b")/100,t=n("c"),amount=k==="simple"?p*(1+r*t):p*Math.pow(1+r/n("d"),n("d")*t);lines=["Maturity value: "+amount.toFixed(2),"Interest earned: "+(amount-p).toFixed(2)];}if(k==="age"||k==="date"){const a=new Date(controls.a.value+"T00:00:00"),b=controls.b.value?new Date(controls.b.value+"T00:00:00"):new Date();if(isNaN(a)||isNaN(b)||b<a)throw Error("Choose valid dates; end date must not precede start date.");const days=Math.floor((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/86400000);if(k==="date")lines=["Difference: "+days+" days","Approximate weeks: "+(days/7).toFixed(2)];else{let years=b.getFullYear()-a.getFullYear(),months=b.getMonth()-a.getMonth(),d=b.getDate()-a.getDate();if(d<0){months--;d+=new Date(b.getFullYear(),b.getMonth(),0).getDate();}if(months<0){years--;months+=12;}lines=["Age: "+years+" years, "+months+" months, "+d+" days","Total days: "+days];}}if(k==="bmi"){const bmi=n("a")/Math.pow(n("b")/100,2);lines=["BMI: "+bmi.toFixed(1),"Adult reference category: "+(bmi<18.5?"below 18.5":bmi<25?"18.5–24.9":bmi<30?"25–29.9":"30 or above"),"BMI is a screening measure, not a diagnosis."];}if(k==="cagr"){if(n("a")<=0||n("b")<0||n("c")<=0)throw Error("Beginning value and years must be positive; ending value cannot be negative.");lines=["CAGR: "+((Math.pow(n("b")/n("a"),1/n("c"))-1)*100).toFixed(2)+"% per year"];}if(k==="margin"){const margin=(n("a")-n("b"))/n("a")*100;lines=["Profit: "+(n("a")-n("b")).toFixed(2),"Margin: "+margin.toFixed(2)+"%"]; }if(k==="tip"){const total=n("a")*(1+n("b")/100),people=Math.max(1,n("c"));lines=["Total with tip: "+total.toFixed(2),"Per person: "+(total/people).toFixed(2)];}out.textContent=lines.join("\n");status.textContent="Calculated locally in your browser.";}catch(e){status.textContent=e.message;}});})();
+
+(async () => {
+  const root = document.getElementById("tool");
+  const status = document.getElementById("status");
+  const core = window.ZeroUploadCore;
+  if (!root || !core) return;
+
+  const labels = {
+    percent: "Percentage calculator",
+    discount: "Discount calculator",
+    gst: "GST calculator",
+    emi: "EMI / loan calculator",
+    simple: "Simple interest calculator",
+    compound: "Compound interest calculator",
+    age: "Age calculator",
+    date: "Date difference calculator",
+    bmi: "BMI calculator",
+    cagr: "CAGR calculator",
+    margin: "Profit margin calculator",
+    tip: "Tip and bill split calculator"
+  };
+  const help = {
+    percent: "Find what one percentage is worth of a number. Example: 20% of 150 is 30.",
+    discount: "Enter the original price and discount percentage to calculate your saving and final price.",
+    gst: "Enter the amount before GST and the applicable GST rate. Keep all amounts in the same currency.",
+    emi: "Estimate a monthly loan payment from the amount borrowed, annual interest rate and tenure in months. Fees and lender rules can change the actual payment.",
+    simple: "Estimate interest calculated on the original principal only.",
+    compound: "Estimate growth when interest is added to the balance at regular intervals.",
+    age: "Enter a birth date and an end date to calculate completed years, months and days.",
+    date: "Count the calendar days between two dates. The start date is not counted as an extra day.",
+    bmi: "Calculate BMI from weight in kilograms and height in centimetres. Adult categories are screening references, not a diagnosis.",
+    cagr: "Calculate the compound annual growth rate between beginning and ending values.",
+    margin: "Calculate profit and profit margin from revenue or selling price and cost.",
+    tip: "Add a tip to a bill and divide the total evenly among a chosen number of people."
+  };
+  const definitions = {
+    percent: [
+      ["a", "Percentage (%)", "20", "Enter the percentage, such as 20."],
+      ["b", "Number", "150", "Enter the number you want to calculate a percentage of."]
+    ],
+    discount: [
+      ["a", "Original price (currency units)", "100", "Use the same currency in all price fields."],
+      ["b", "Discount (%)", "10", "Enter a value from 0 to 100."]
+    ],
+    gst: [
+      ["a", "Amount before GST (currency units)", "1000", "Use the same currency for both amount fields."],
+      ["b", "GST rate (%)", "18", "Enter the applicable tax rate."]
+    ],
+    emi: [
+      ["a", "Loan amount (currency units)", "100000", "Enter the amount borrowed."],
+      ["b", "Annual interest rate (%)", "9", "Enter the yearly rate, not the monthly rate."],
+      ["c", "Tenure (months)", "12", "Enter the repayment term in whole months."]
+    ],
+    simple: [
+      ["a", "Principal (currency units)", "10000", "The starting amount."],
+      ["b", "Annual interest rate (%)", "5", "Enter the yearly rate."],
+      ["c", "Time (years)", "2", "Enter the duration in years."]
+    ],
+    compound: [
+      ["a", "Principal (currency units)", "10000", "The starting amount."],
+      ["b", "Annual interest rate (%)", "5", "Enter the yearly rate."],
+      ["c", "Time (years)", "2", "Enter the duration in years."],
+      ["d", "Compounding periods per year", "12", "For example, 12 means monthly compounding."]
+    ],
+    age: [
+      ["a", "Birth date", "2000-01-01", "Choose the date of birth."],
+      ["b", "Calculate age on", "", "Leave blank to use today's date."]
+    ],
+    date: [
+      ["a", "Start date", "2026-01-01", "Choose the first date."],
+      ["b", "End date", "2026-12-07", "Choose the second date."]
+    ],
+    bmi: [
+      ["a", "Weight (kg)", "70", "Enter weight in kilograms."],
+      ["b", "Height (cm)", "170", "Enter height in centimetres."]
+    ],
+    cagr: [
+      ["a", "Beginning value", "10000", "Enter a starting value above zero."],
+      ["b", "Ending value", "15000", "Enter the value at the end of the period."],
+      ["c", "Number of years", "3", "Enter a duration above zero."]
+    ],
+    margin: [
+      ["a", "Revenue or selling price", "150", "Enter the total sales value."],
+      ["b", "Cost", "100", "Enter the associated cost."]
+    ],
+    tip: [
+      ["a", "Bill amount (currency units)", "1000", "Enter the bill before tip."],
+      ["b", "Tip (%)", "10", "Enter the tip rate."],
+      ["c", "Number of people", "2", "Enter a whole number of people."]
+    ]
+  };
+
+  const element = (tag, className, text) => {
+    const result = document.createElement(tag);
+    if (className) result.className = className;
+    if (text !== undefined) result.textContent = text;
+    return result;
+  };
+  const button = (text, secondary) => {
+    const result = element("button", secondary ? "btn secondary" : "btn", text);
+    result.type = "button";
+    return result;
+  };
+  const setStatus = message => { if (status) status.textContent = message; };
+  const copy = async text => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus("Copied the result.");
+    } catch {
+      setStatus("Clipboard access is unavailable. Select the result and copy it manually.");
+    }
+  };
+  const today = () => {
+    const date = new Date();
+    return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+  };
+
+  const response = await fetch("/tools.json", { cache: "no-cache" });
+  if (!response.ok) return setStatus("Calculator settings could not be loaded. Refresh this page and try again.");
+  const registry = await response.json();
+  const actions = registry.filter(item => item.kind === "calculator").sort((left, right) => labels[left.action].localeCompare(labels[right.action]));
+  const byAction = new Map(actions.map(item => [item.action, item]));
+  if (actions.length !== 12 || Object.keys(labels).some(action => !byAction.has(action))) {
+    return setStatus("The calculator directory is incomplete. Please contact support.");
+  }
+
+  const requested = document.body.dataset.calculatorAction || new URLSearchParams(location.search).get("calculator") || "percent";
+  const dedicated = Boolean(document.body.dataset.calculatorAction);
+
+  const selectorField = element("div", "field");
+  const selectorLabel = element("label", "", "Choose a calculator");
+  selectorLabel.htmlFor = "calculator-action";
+  const selector = document.createElement("select");
+  selector.id = "calculator-action";
+  actions.forEach(item => {
+    const option = element("option", "", labels[item.action]);
+    option.value = item.action;
+    selector.append(option);
+  });
+  selectorField.append(selectorLabel, selector);
+  selectorField.hidden = dedicated;
+  root.append(selectorField);
+
+  const explanation = element("p", "tool-help");
+  const fields = element("div", "calculator-fields");
+  const output = element("div", "calculator-result result");
+  output.setAttribute("aria-live", "polite");
+  output.textContent = "Enter your values, then select Calculate.";
+  root.append(explanation, fields, output);
+
+  const controls = element("div", "actions");
+  const calculateButton = button("Calculate");
+  const copyButton = button("Copy result", true);
+  const resetButton = button("Reset", true);
+  controls.append(calculateButton, copyButton, resetButton);
+  root.append(controls);
+
+  let currentAction = "percent";
+  let inputs = [];
+
+  function buildFields(action) {
+    fields.replaceChildren();
+    inputs = [];
+    definitions[action].forEach(([key, labelText, defaultValue, hint]) => {
+      const wrapper = element("div", "field");
+      const id = "calculator-" + key;
+      const label = element("label", "", labelText);
+      label.htmlFor = id;
+      const isDate = labelText.toLowerCase().includes("date");
+      const input = document.createElement("input");
+      input.id = id;
+      input.type = isDate ? "date" : "number";
+      input.step = "any";
+      if (defaultValue) input.value = defaultValue;
+      if (action === "age" && key === "b") input.value = today();
+      wrapper.append(label, input, element("p", "hint", hint));
+      fields.append(wrapper);
+      inputs.push({ key, input });
+    });
+    explanation.textContent = help[action];
+    output.textContent = "Enter your values, then select Calculate.";
+  }
+
+  function selectAction(action) {
+    currentAction = byAction.has(action) ? action : "percent";
+    selector.value = currentAction;
+    buildFields(currentAction);
+    setStatus("Ready. " + help[currentAction]);
+  }
+
+  selector.addEventListener("change", () => selectAction(selector.value));
+  calculateButton.addEventListener("click", () => {
+    const values = Object.fromEntries(inputs.map(item => [item.key, item.input.value]));
+    if (currentAction === "age" && !values.b) values.b = today();
+    try {
+      const lines = core.calculate(currentAction, values);
+      output.replaceChildren();
+      lines.forEach(line => {
+        const row = element("div", "calculator-result__row");
+        row.append(element("span", "", line.label), element("strong", "", line.value));
+        output.append(row);
+      });
+      setStatus("Calculated locally. Verify important financial, health or date-related results independently.");
+    } catch (error) {
+      output.textContent = "Your result will appear here after you correct the inputs.";
+      setStatus(error.message || "The values could not be calculated.");
+    }
+  });
+  copyButton.addEventListener("click", () => {
+    const text = Array.from(output.querySelectorAll(".calculator-result__row"))
+      .map(row => row.children[0].textContent + ": " + row.children[1].textContent)
+      .join("\n");
+    if (!text) return setStatus("Calculate a result before copying.");
+    copy(text);
+  });
+  resetButton.addEventListener("click", () => {
+    buildFields(currentAction);
+    setStatus("Values reset.");
+  });
+
+  selectAction(requested);
+})();
