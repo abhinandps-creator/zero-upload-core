@@ -24,9 +24,15 @@ for (const tool of tools) {
     if (!html.includes("Frequently asked questions")) fail.push("Missing FAQ section: " + tool.slug);
   }
 }
-for (const file of ["index.html","home.js","app.js","developer-tools.js","calculators.js","sw.js","manifest.webmanifest","style.css","favicon.svg","robots.txt","sitemap.xml","llms.txt","wrangler.toml","_headers","about/index.html","how-it-works/index.html","contact/index.html","privacy/index.html","terms/index.html","404.html"]) {
+for (const file of ["index.html","home.js","app.js","developer-tools.js","calculators.js","sw.js","manifest.webmanifest","style.css","home.css","favicon.svg","robots.txt","sitemap.xml","llms.txt","wrangler.toml","_headers","about/index.html","how-it-works/index.html","contact/index.html","privacy/index.html","terms/index.html","404.html"]) {
   if (!fs.existsSync(path.join(root,file))) fail.push("Missing required file: " + file);
 }
+const home = read("index.html");
+for (const slug of slugs) if (!home.includes('href="/' + slug + '/"')) fail.push("Homepage missing crawlable link for " + slug);
+for (const slug of ["developer-tools","calculators"]) if (!slugs.has(slug)) fail.push("Toolkit missing from tools.json: " + slug);
+const homepage = read("index.html");
+for (const action of ["json","base64","url","jwt","uuid","hash","password","regex","color","html","timestamp","lorem","slug","diff","csv"]) if (!homepage.includes("/developer-tools/?tool=" + action)) fail.push("Homepage missing developer tool deep link: " + action);
+for (const action of ["percent","discount","gst","emi","simple","compound","age","date","bmi","cagr","margin","tip"]) if (!homepage.includes("/calculators/?calculator=" + action)) fail.push("Homepage missing calculator deep link: " + action);
 const sitemap = read("sitemap.xml");
 for (const slug of slugs) if (!sitemap.includes("https://zeroupload.online/" + slug + "/")) fail.push("Sitemap missing " + slug);
 if (!sitemap.includes("https://zeroupload.online/")) fail.push("Sitemap missing homepage");
