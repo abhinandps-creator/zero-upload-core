@@ -1,1 +1,40 @@
-"use strict";const CACHE="zeroupload-shell-v1";const CORE=["/","/index.html","/style.css","/home.js","/tools.json","/manifest.webmanifest","/developer-tools/","/developer-tools/index.html","/developer-tools.js","/calculators/","/calculators/index.html","/calculators.js","/favicon.svg"];self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET"||new URL(r.url).origin!==self.location.origin)return;e.respondWith(caches.match(r).then(hit=>hit||fetch(r).then(res=>{if(res.ok&&res.type==="basic"){const copy=res.clone();caches.open(CACHE).then(c=>c.put(r,copy));}return res;}).catch(()=>caches.match("/404.html"))));});
+"use strict";
+
+const CACHE_NAME = "zeroupload-shell-v2";
+const CORE_ASSETS = [
+  "/", "/index.html", "/style.css", "/home.css", "/tool-ui.css", "/home.js",
+  "/tool-core.js", "/tools.json", "/manifest.webmanifest", "/favicon.svg",
+  "/developer-tools/", "/developer-tools/index.html", "/developer-tools.js",
+  "/calculators/", "/calculators/index.html", "/calculators.js",
+  "/how-it-works/", "/about/", "/privacy/", "/terms/", "/contact/"
+];
+
+self.addEventListener("install", event => {
+  event.waitUntil(caches.open(CACHE_NAME)
+    .then(cache => cache.addAll(CORE_ASSETS))
+    .then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))
+    .then(() => self.clients.claim()));
+});
+
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  event.respondWith(caches.match(request).then(cached => {
+    if (cached) return cached;
+    return fetch(request).then(response => {
+      if (response.ok && response.type === "basic") {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+      }
+      return response;
+    }).catch(() => caches.match("/404.html"));
+  }));
+});

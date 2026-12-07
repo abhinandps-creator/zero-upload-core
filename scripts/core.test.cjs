@@ -1,0 +1,85 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { webcrypto } = require("node:crypto");
+const core = require("../tool-core.js");
+
+test("CSV supports quoted commas, escaped quotes, embedded newlines and BOM", () => {
+  const rows = core.parseCsv('\uFEFFname,note\r\nAsha,"Kochi, India"\r\nSam,"He said ""hello"""\r\nLee,"first line\nsecond line"');
+  assert.deepEqual(rows, [
+    ["name", "note"],
+    ["Asha", "Kochi, India"],
+    ["Sam", 'He said "hello"'],
+    ["Lee", "first line\nsecond line"]
+  ]);
+});
+
+test("CSV rejects malformed quoted fields", () => {
+  assert.throws(() => core.parseCsv('name,note\nAsha,"unfinished'), /unclosed quoted field/i);
+  assert.throws(() => core.parseCsv('na"me,value'), /quote must begin/i);
+  assert.throws(() => core.parseCsv('name,note\nAsha,"ok"oops'), /after a quoted/i);
+});
+
+test("JSON to CSV flattens nested objects and escapes cells", () => {
+  assert.equal(
+    core.jsonToCsv([{ name: "Asha", location: { city: "Kochi" }, note: 'Says "hello"' }]),
+    'name,location.city,note\r\nAsha,Kochi,"Says ""hello"""'
+  );
+});
+
+test("CSV to JSON validates headers and row widths", () => {
+  assert.equal(
+    core.csvToJson("name,city\nAsha,Kochi"),
+    '[\n  {\n    "name": "Asha",\n    "city": "Kochi"\n  }\n]'
+  );
+  assert.throws(() => core.csvToJson("name,name\nAsha,Kochi"), /unique/i);
+  assert.throws(() => core.csvToJson("name\nAsha,Kochi"), /more values/i);
+});
+
+test("Base64 round-trips Unicode UTF-8", () => {
+  const source = "Hello, ZeroUpload ✓ – മലയാളം";
+  assert.equal(core.decodeBase64Utf8(core.encodeBase64Utf8(source)), source);
+  assert.throws(() => core.decodeBase64Utf8("%%%"), /valid Base64/i);
+});
+
+test("HEX, RGB and HSL are accepted and normalized", () => {
+  assert.deepEqual(core.normalizeColor("#315ce8"), {
+    hex: "#315ce8",
+    rgb: "rgb(49, 92, 232)",
+    hsl: "hsl(228, 80%, 55%)"
+  });
+  assert.equal(core.normalizeColor("rgb(255, 0, 0)").hex, "#ff0000");
+  assert.equal(core.normalizeColor("hsl(0, 100%, 50%)").rgb, "rgb(255, 0, 0)");
+  assert.throws(() => core.normalizeColor("rgb(999,0,0)"), /between 0 and 255/i);
+});
+
+test("calculators handle examples, zero interest and invalid values", () => {
+  assert.equal(core.calculate("percent", { a: "20", b: "150" })[0].value, "30.00");
+  assert.equal(core.calculate("discount", { a: "100", b: "10" })[1].value, "90.00");
+  assert.equal(core.calculate("gst", { a: "1000", b: "18" })[1].value, "1180.00");
+  assert.equal(core.calculate("emi", { a: "1200", b: "0", c: "12" })[0].value, "100.00");
+  assert.equal(core.calculate("simple", { a: "1000", b: "5", c: "2" })[0].value, "1100.00");
+  assert.equal(core.calculate("compound", { a: "1000", b: "12", c: "1", d: "12" })[0].value, "1126.83");
+  assert.equal(core.calculate("date", { a: "2026-01-01", b: "2026-01-02" })[0].value, "1 day");
+  assert.equal(core.calculate("bmi", { a: "70", b: "170" })[0].value, "24.2");
+  assert.equal(core.calculate("cagr", { a: "100", b: "121", c: "2" })[0].value, "10.00% per year");
+  assert.equal(core.calculate("margin", { a: "150", b: "100" })[1].value, "33.33%");
+  assert.equal(core.calculate("tip", { a: "100", b: "10", c: "2" })[1].value, "55.00");
+  assert.throws(() => core.calculate("compound", { a: "100", b: "5", c: "1", d: "0" }), /periods/i);
+  assert.throws(() => core.calculate("emi", { a: "100", b: "5", c: "0" }), /tenure/i);
+  assert.throws(() => core.calculate("discount", { a: "100", b: "110" }), /0% to 100%/i);
+  assert.throws(() => core.calculate("percent", { a: "", b: "2" }), /percentage/i);
+});
+
+test("password and UUID helpers use the supplied Web Crypto source", () => {
+  const uuid = core.uuidV4(webcrypto);
+  assert.match(uuid, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+  const password = core.generatePassword(24, webcrypto);
+  assert.equal(password.length, 24);
+  assert.match(password, /[A-Z]/);
+  assert.match(password, /[a-z]/);
+  assert.match(password, /\d/);
+  assert.match(password, /[^A-Za-z0-9]/);
+  assert.throws(() => core.generatePassword(4, webcrypto), /8 to 128/i);
+});

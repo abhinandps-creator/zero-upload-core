@@ -1,43 +1,627 @@
 "use strict";
-(async function(){
-const $=s=>document.querySelector(s), slug=document.body.dataset.slug;
-const tools=await fetch('/tools.json').then(r=>r.json()), tool=tools.find(t=>t.slug===slug);
-if(!tool)return;
-const root=$('#tool'), status=$('#status');
-let file=null, previewUrl=null, resultBlob=null;
-const setStatus=t=>{status.textContent=t;};
-const btn=(t,cls='')=>{const b=document.createElement('button');b.type='button';b.className='btn '+cls;b.textContent=t;return b;};
-const field=(label,type,id,value,hint)=>{const w=document.createElement('div');w.className='field';const l=document.createElement('label');l.htmlFor=id;l.textContent=label;w.append(l);const i=document.createElement(type==='textarea'?'textarea':'input');i.id=id;if(type!=='textarea')i.type=type||'text';if(value!==undefined)i.value=value;w.append(i);if(hint){const h=document.createElement('div');h.className='hint';h.textContent=hint;w.append(h);}return {wrap:w,input:i};};
-const fmt=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
-const safeName=n=>(n||'file').replace(/\.[^.]+$/,'').replace(/[^a-z0-9-_]+/gi,'-').replace(/^-+|-+$/g,'')||'file';
-function download(blob,name,detail){resultBlob=blob;const box=$('#result');box.hidden=false;box.replaceChildren();const b=document.createElement('b');b.textContent='Your file is ready';const p=document.createElement('p');p.textContent=detail||('Output size: '+fmt(blob.size));const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.textContent='Download '+name;box.append(b,p,a);}
-function addFilePicker(accept='*/*'){const label=document.createElement('label');label.className='drop';label.innerHTML='<span style="font-size:30px">⇧</span><b>Choose a file or drop it here</b><span class="muted">Your file is processed locally in this browser</span>';const input=document.createElement('input');input.type='file';input.accept=accept;label.append(input);root.append(label);const meta=document.createElement('p');meta.className='muted';root.append(meta);const pre=document.createElement('img');pre.className='preview';pre.hidden=true;root.append(pre);function choose(f){if(!f)return;file=f;meta.textContent=f.name+' · '+fmt(f.size)+' · '+(f.type||'unknown type');if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(f);if((f.type||'').startsWith('image/')&&!/heic|heif/i.test(f.name)){pre.src=previewUrl;pre.hidden=false;}else pre.hidden=true;$('#result').hidden=true;setStatus('File selected. Ready to process.');}input.addEventListener('change',()=>choose(input.files&&input.files[0]));label.addEventListener('dragover',e=>{e.preventDefault();label.classList.add('drag');});label.addEventListener('dragleave',()=>label.classList.remove('drag'));label.addEventListener('drop',e=>{e.preventDefault();label.classList.remove('drag');choose(e.dataTransfer.files[0]);});return input;}
-function imageFromBlob(blob){return new Promise((res,rej)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im);};im.onerror=()=>{URL.revokeObjectURL(u);rej(Error('Your browser could not decode this image.'));};im.src=u;});}
-function blobOf(canvas,mime,q){return new Promise((res,rej)=>canvas.toBlob(b=>b?res(b):rej(Error('The browser could not encode this format.')),mime,q));}
-function canvasFor(img,w,h,white=false){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');if(white){x.fillStyle='#fff';x.fillRect(0,0,w,h);}const s=Math.max(w/img.width,h/img.height),sw=w/s,sh=h/s;x.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,0,0,w,h);return c;}
-async function sourceBlob(f){if(tool.kind!=='heic'||!(/heic|heif/i.test(f.type+' '+f.name)))return f;setStatus('Checking browser HEIC support…');try{const im=await imageFromBlob(f);return f;}catch(e){throw Error('This browser cannot decode this HEIC/HEIF file natively. To keep processing fully client-side without downloading a remote library, open it in a browser with HEIC support or add a locally bundled decoder to this site.');}}
-async function imageTool(){
-addFilePicker(tool.kind==='heic'?'.heic,.heif,.jpg,.jpeg,.png':'image/*');
-let targetInput=null, preset=null;
-if(tool.kind==='compress'){const f=field('Target size in KB','number','target',tool.target||50,'This is a target, not a guarantee. Results depend on image detail.');f.input.min='10';f.input.max='10000';f.input.step='5';root.append(f.wrap);targetInput=f.input;}
-if(tool.kind==='passport'){const w=document.createElement('div');w.className='field';const l=document.createElement('label');l.htmlFor='preset';l.textContent='Photo size preset';preset=document.createElement('select');preset.id='preset';[['413x531','35 × 45 mm · 300 DPI'],['600x600','2 × 2 inches · 300 DPI'],['472x590','40 × 50 mm · 300 DPI']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;preset.append(o);});w.append(l,preset);const hint=document.createElement('div');hint.className='hint';hint.textContent='A center crop is applied. Check face positioning and official photo rules.';w.append(hint);root.append(w);}
-const controls=document.createElement('div');controls.className='actions';const run=btn(tool.kind==='compress'?'Compress image':tool.kind==='passport'?'Resize photo':'Convert to '+tool.to);const clear=btn('Clear','secondary');controls.append(run,clear);root.append(controls);
-clear.onclick=()=>{file=null;resultBlob=null;const fi=$('input[type=file]');if(fi)fi.value='';const im=$('.preview');if(im)im.hidden=true;$('.drop').nextElementSibling.textContent='';$('#result').hidden=true;setStatus('Choose a file to begin.');};
-run.onclick=async()=>{if(!file){setStatus('Choose an image first.');return;}run.disabled=true;setStatus('Processing on this device…');try{const src=await sourceBlob(file),im=await imageFromBlob(src);let blob,name;
-if(tool.kind==='compress'){const target=Math.max(10,Number(targetInput.value)||tool.target)*1024;let w=im.naturalWidth,h=im.naturalHeight,q=.92,best=null;for(let n=0;n<24;n++){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);const b=await blobOf(c,'image/jpeg',q);best={blob:b,w,h,q};if(b.size<=target)break;if(q>.5)q=Math.max(.45,q-.08);else{w=Math.max(320,Math.round(w*.88));h=Math.max(240,Math.round(h*.88));q=.82;if(w===320&&h===240)break;}}blob=best.blob;name=safeName(file.name)+'-compressed.jpg';download(blob,name,fmt(blob.size)+' · '+best.w+' × '+best.h+' px · '+(blob.size<=target?'Target reached':'Closest result found; target not reached'));}
-else if(tool.kind==='passport'){const [w,h]=preset.value.split('x').map(Number),c=canvasFor(im,w,h,true);blob=await blobOf(c,'image/jpeg',.94);name=safeName(file.name)+'-passport.jpg';download(blob,name,w+' × '+h+' pixels · Center crop · '+fmt(blob.size));}
-else if(tool.kind==='ico'){const c=canvasFor(im,32,32,false),png=await blobOf(c,'image/png'),p=new Uint8Array(await png.arrayBuffer()),out=new Uint8Array(22+p.length),v=new DataView(out.buffer);v.setUint16(0,0,true);v.setUint16(2,1,true);v.setUint16(4,1,true);out[6]=32;out[7]=32;v.setUint16(10,1,true);v.setUint16(12,32,true);v.setUint32(14,p.length,true);v.setUint32(18,22,true);out.set(p,22);blob=new Blob([out],{type:'image/x-icon'});name=safeName(file.name)+'.ico';download(blob,name,'32 × 32 favicon · '+fmt(blob.size));}
-else{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');if(tool.mime==='image/jpeg'){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);}x.drawImage(im,0,0);blob=await blobOf(c,tool.mime,.94);if(blob.type!==tool.mime)throw Error('This browser does not support '+tool.to+' encoding.');name=safeName(file.name)+'.'+tool.ext;download(blob,name,c.width+' × '+c.height+' pixels · '+fmt(blob.size));}
-setStatus('Done. The source file was not changed.');}catch(e){setStatus(e.message||'Could not process this image. Try another file.');}finally{run.disabled=false;}};
-}
-function unitTool(){const f=field('Value in '+tool.from,'number','unit-value','1','Enter a number to calculate instantly.');root.append(f.wrap);const out=document.createElement('div');out.className='result';const b=document.createElement('b');b.textContent='Converted value';const value=document.createElement('div');value.style.cssText='font-size:28px;font-weight:850;margin-top:4px';const formula=document.createElement('p');formula.className='muted';formula.textContent='Formula: '+tool.formula;out.append(b,value,formula);root.append(out);function calc(){const n=Number(f.input.value);value.textContent=f.input.value===''||!Number.isFinite(n)?'Enter a number':Number((n*tool.factor).toFixed(tool.precision||6)).toString()+' '+tool.to;}f.input.addEventListener('input',calc);calc();const copy=btn('Copy result','secondary');root.append(copy);copy.onclick=()=>navigator.clipboard?.writeText(value.textContent).then(()=>setStatus('Copied to clipboard.')).catch(()=>setStatus('Select and copy the result.'));}
-function parseCsv(s){const rows=[];let row=[],v='',q=false;for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c==='"'&&s[i+1]==='"'){v+='"';i++;}else if(c==='"')q=false;else v+=c;}else if(c==='"')q=true;else if(c===','){row.push(v);v='';}else if(c==='\n'){row.push(v.replace(/\r$/,''));rows.push(row);row=[];v='';}else v+=c;}if(q)throw Error('CSV contains an unclosed quoted field.');if(v.length||row.length){row.push(v.replace(/\r$/,''));rows.push(row);}return rows;}
-function csvCell(v){const s=String(v??'');return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
-function flatten(o,p='',out={}){Object.keys(o||{}).forEach(k=>{const key=p?p+'.'+k:k,v=o[k];if(v&&typeof v==='object'&&!Array.isArray(v))flatten(v,key,out);else out[key]=Array.isArray(v)?JSON.stringify(v):v==null?'':String(v);});return out;}
-function jsonCsvTool(){const input=field('Paste '+(tool.mode==='json-to-csv'?'JSON':'CSV'),'textarea','data-input',tool.mode==='json-to-csv'?'[{"name":"Asha","city":"Kochi"},{"name":"Sam","city":"London"}]':'name,city\nAsha,Kochi\nSam,London','The data is parsed entirely in your browser.');root.append(input.wrap);const fi=document.createElement('div');fi.className='field';fi.innerHTML='<label for="data-file">Or open a local file</label>';const picker=document.createElement('input');picker.type='file';picker.id='data-file';picker.accept=tool.mode==='json-to-csv'?'.json,application/json':'.csv,text/csv';fi.append(picker);root.append(fi);picker.onchange=()=>{const f=picker.files[0];if(f){const r=new FileReader();r.onload=()=>input.input.value=String(r.result||'');r.readAsText(f);}};const output=field('Converted result','textarea','data-output','','Review this output before importing it into another system.');output.input.readOnly=true;root.append(output.wrap);const convert=btn(tool.mode==='json-to-csv'?'Convert to CSV':'Convert to JSON'),save=btn('Download result','secondary');root.append(convert,save);let text='';convert.onclick=()=>{try{if(tool.mode==='json-to-csv'){const data=JSON.parse(input.input.value);if(!Array.isArray(data)||data.some(x=>!x||typeof x!=='object'||Array.isArray(x)))throw Error('Enter a JSON array of objects.');const flat=data.map(o=>flatten(o)),headers=[];flat.forEach(o=>Object.keys(o).forEach(k=>{if(!headers.includes(k))headers.push(k);}));text=[headers.map(csvCell).join(','),...flat.map(o=>headers.map(k=>csvCell(o[k])).join(','))].join('\r\n');}else{const rows=parseCsv(input.input.value);if(!rows.length)throw Error('Paste CSV data first.');const heads=rows.shift();text=JSON.stringify(rows.filter(r=>r.some(x=>x!=='')).map(r=>Object.fromEntries(heads.map((h,i)=>[h,r[i]??'']))),null,2);}output.input.value=text;setStatus('Conversion complete. '+text.split(/\r?\n/).length+' lines.');}catch(e){setStatus(e.message);}};save.onclick=()=>{if(!text){setStatus('Convert your data first.');return;}const ext=tool.mode==='json-to-csv'?'csv':'json',b=new Blob([text],{type:ext==='csv'?'text/csv;charset=utf-8':'application/json;charset=utf-8'});download(b,'zeroupload-result.'+ext);};}
-function textTool(){const input=field('Input text','textarea','text-in',tool.mode==='url'?'Hello world & more':'ZeroUpload ✓','The input is not sent to a server.');root.append(input.wrap);const output=field('Output','textarea','text-out','','Converted output');output.input.readOnly=true;root.append(output.wrap);const encode=btn(tool.mode==='url'?'Encode URL component':'Encode Base64'),decode=btn(tool.mode==='url'?'Decode URL component':'Decode Base64','secondary');root.append(encode,decode);function run(which){try{const s=input.input.value;let result;if(tool.mode==='url')result=which?decodeURIComponent(s):encodeURIComponent(s);else if(which){const bin=atob(s.replace(/\s/g,'')),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));result=new TextDecoder().decode(bytes);}else{const bytes=new TextEncoder().encode(s);let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));result=btoa(bin);}output.input.value=result;setStatus('Converted successfully.');}catch(e){setStatus(e.message||'Invalid input.');}}encode.onclick=()=>run(false);decode.onclick=()=>run(true);const save=btn('Download output','secondary');root.append(save);save.onclick=()=>{const b=new Blob([output.input.value],{type:'text/plain;charset=utf-8'});download(b,'zeroupload-output.txt');};}
-function timezoneTool(){const f=field('Date and time in India Standard Time','datetime-local','ist-time',new Date(Date.now()+330*60000).toISOString().slice(0,16),'India Standard Time is UTC+05:30. Choose a date to account for US daylight saving.');root.append(f.wrap);const output=document.createElement('div');output.className='result';const b=document.createElement('b');b.textContent='Eastern Time result';const value=document.createElement('div');value.style.cssText='font-size:24px;font-weight:850;margin:5px 0';const note=document.createElement('p');note.className='muted';output.append(b,value,note);root.append(output);const run=btn('Convert to Eastern Time');root.append(run);run.onclick=()=>{if(!f.input.value){setStatus('Choose a date and time.');return;}const d=new Date(f.input.value+':00+05:30');if(isNaN(d))return setStatus('Enter a valid date.');value.textContent=new Intl.DateTimeFormat('en-US',{weekday:'short',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'America/New_York',timeZoneName:'short'}).format(d);note.textContent='Source time: '+new Intl.DateTimeFormat('en-IN',{dateStyle:'full',timeStyle:'short',timeZone:'Asia/Kolkata'}).format(d)+' IST';setStatus('Converted using browser time-zone data.');};run.click();}
-function timestampTool(){const mode=document.createElement('div');mode.className='field';mode.innerHTML='<label for="ts-mode">Conversion direction</label>';const select=document.createElement('select');select.id='ts-mode';[['to-date','Unix timestamp → date'],['to-ts','Date → Unix timestamp']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;select.append(o);});mode.append(select);root.append(mode);const val=field('Timestamp or date','text','ts-value',String(Math.floor(Date.now()/1000)),'Select timestamp units when converting a number.');root.append(val.wrap);const unit=document.createElement('div');unit.className='field';unit.innerHTML='<label for="ts-unit">Timestamp unit</label>';const unitSel=document.createElement('select');unitSel.id='ts-unit';[['s','Seconds'],['ms','Milliseconds']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;unitSel.append(o);});unit.append(unitSel);root.append(unit);const output=document.createElement('div');output.className='result';const txt=document.createElement('div');txt.style.cssText='font-size:20px;font-weight:800';output.append(txt);root.append(output);const run=btn('Convert timestamp');root.append(run);run.onclick=()=>{try{let d;if(select.value==='to-date'){const n=Number(val.input.value);if(!Number.isFinite(n))throw Error('Enter a valid number.');d=new Date(unitSel.value==='s'?n*1000:n);}else{d=new Date(val.input.value);if(isNaN(d))throw Error('Enter a date such as 2026-12-07T12:00:00.');}if(isNaN(d.getTime()))throw Error('Timestamp is outside the supported date range.');txt.textContent=select.value==='to-date'?d.toISOString()+' · Unix '+(unitSel.value==='ms'?'milliseconds: '+d.getTime():'seconds: '+Math.floor(d.getTime()/1000)):(unitSel.value==='ms'?d.getTime():Math.floor(d.getTime()/1000))+' '+(unitSel.value==='ms'?'milliseconds':'seconds')+' · '+d.toISOString();setStatus('Converted.');}catch(e){setStatus(e.message);}};}
-if(tool.kind==='image'||tool.kind==='heic'||tool.kind==='ico'||tool.kind==='compress'||tool.kind==='passport')await imageTool();
-else if(tool.kind==='unit')unitTool();else if(tool.kind==='jsoncsv')jsonCsvTool();else if(tool.kind==='text')textTool();else if(tool.kind==='timezone')timezoneTool();else if(tool.kind==='timestamp')timestampTool();
+
+(() => {
+  const $ = selector => document.querySelector(selector);
+  const root = $("#tool");
+  const status = $("#status");
+  const result = $("#result");
+  const core = window.ZeroUploadCore;
+
+  const node = (tag, className, text) => {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+  };
+
+  const report = message => {
+    if (status) status.textContent = message;
+  };
+
+  const makeButton = (label, secondary) => {
+    const button = node("button", secondary ? "btn secondary" : "btn", label);
+    button.type = "button";
+    return button;
+  };
+
+  const makeField = (labelText, id, type, value, hint) => {
+    const wrapper = node("div", "field");
+    const label = node("label", "", labelText);
+    label.htmlFor = id;
+    const input = document.createElement(type === "textarea" ? "textarea" : "input");
+    input.id = id;
+    if (type !== "textarea") input.type = type || "text";
+    if (value !== undefined) input.value = value;
+    wrapper.append(label, input);
+    if (hint) wrapper.append(node("p", "hint", hint));
+    return { wrapper, input };
+  };
+
+  const formatBytes = bytes => bytes < 1024
+    ? bytes + " B"
+    : bytes < 1048576
+      ? (bytes / 1024).toFixed(1) + " KB"
+      : (bytes / 1048576).toFixed(2) + " MB";
+
+  const safeFilename = filename => (filename || "file")
+    .replace(/\.[^.]+$/, "")
+    .replace(/[^a-z0-9-_]+/gi, "-")
+    .replace(/^-+|-+$/g, "") || "file";
+
+  function saveBlob(blob, filename, detail) {
+    const url = URL.createObjectURL(blob);
+    const link = node("a", "download-link", "Download " + filename);
+    link.href = url;
+    link.download = filename;
+    link.addEventListener("click", () => window.setTimeout(() => URL.revokeObjectURL(url), 60000), { once: true });
+    if (result) {
+      result.hidden = false;
+      result.replaceChildren(
+        node("strong", "", "Your file is ready"),
+        node("p", "result-detail", detail || ("Output size: " + formatBytes(blob.size))),
+        link
+      );
+    } else {
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+    report("Your download is ready. Keep the original until you have checked the result.");
+  }
+
+  function clearResult() {
+    if (!result) return;
+    result.hidden = true;
+    result.replaceChildren();
+  }
+
+  async function readTextFile(file) {
+    if (typeof file.text === "function") return file.text();
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(new Error("The selected file could not be read."));
+      reader.readAsText(file);
+    });
+  }
+
+  async function loadImage(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () => reject(new Error("Your browser cannot decode this image format. HEIC/HEIF support varies by browser."));
+        image.src = url;
+      });
+      if (!image.naturalWidth || !image.naturalHeight) throw new Error("The selected image has invalid dimensions.");
+      return image;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  function canvasBlob(canvas, mime, quality) {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob(blob => {
+        if (blob) resolve(blob);
+        else reject(new Error("Your browser cannot create this output format."));
+      }, mime, quality);
+    });
+  }
+
+  function createCanvas(width, height, background) {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d", { alpha: !background });
+    if (!context) throw new Error("Image canvas processing is unavailable in this browser.");
+    if (background) {
+      context.fillStyle = background;
+      context.fillRect(0, 0, width, height);
+    }
+    return { canvas, context };
+  }
+
+  function drawCenterCrop(image, width, height, background) {
+    const pair = createCanvas(width, height, background || null);
+    const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+    const sourceWidth = width / scale;
+    const sourceHeight = height / scale;
+    const sourceX = (image.naturalWidth - sourceWidth) / 2;
+    const sourceY = (image.naturalHeight - sourceHeight) / 2;
+    pair.context.drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, width, height);
+    return pair.canvas;
+  }
+
+  function addImagePicker(accept) {
+    const drop = node("label", "drop-zone");
+    drop.append(
+      node("span", "drop-zone__icon", "↑"),
+      node("strong", "", "Choose an image or drop it here"),
+      node("span", "muted", "Your selected image stays in this browser.")
+    );
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = accept;
+    input.className = "drop-zone__input";
+    input.setAttribute("aria-label", "Choose an image file");
+    drop.append(input);
+    root.append(drop);
+
+    const meta = node("p", "file-meta", "No file selected.");
+    const preview = node("img", "preview");
+    preview.alt = "Preview of the selected image";
+    preview.hidden = true;
+    root.append(meta, preview);
+
+    let selectedFile = null;
+    let previewUrl = null;
+
+    function choose(file) {
+      if (!file) return;
+      selectedFile = file;
+      clearResult();
+      meta.textContent = file.name + " · " + formatBytes(file.size) + " · " + (file.type || "unknown format");
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = null;
+      if ((file.type || "").startsWith("image/") && !/\.hei[cf]$/i.test(file.name)) {
+        previewUrl = URL.createObjectURL(file);
+        preview.src = previewUrl;
+        preview.hidden = false;
+      } else {
+        preview.removeAttribute("src");
+        preview.hidden = true;
+      }
+      report("File selected. Choose the action below to continue.");
+    }
+
+    input.addEventListener("change", () => choose(input.files && input.files[0]));
+    drop.addEventListener("dragover", event => {
+      event.preventDefault();
+      drop.classList.add("is-dragging");
+    });
+    drop.addEventListener("dragleave", () => drop.classList.remove("is-dragging"));
+    drop.addEventListener("drop", event => {
+      event.preventDefault();
+      drop.classList.remove("is-dragging");
+      choose(event.dataTransfer && event.dataTransfer.files[0]);
+    });
+
+    return {
+      input,
+      get file() { return selectedFile; },
+      clear() {
+        selectedFile = null;
+        input.value = "";
+        meta.textContent = "No file selected.";
+        preview.hidden = true;
+        preview.removeAttribute("src");
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+        clearResult();
+        report("Choose a file to begin.");
+      }
+    };
+  }
+
+  async function compressImage(image, targetBytes) {
+    let width = image.naturalWidth;
+    let height = image.naturalHeight;
+    let quality = 0.9;
+    let best = null;
+    for (let attempt = 0; attempt < 36; attempt += 1) {
+      const pair = createCanvas(width, height, "#ffffff");
+      pair.context.drawImage(image, 0, 0, width, height);
+      const blob = await canvasBlob(pair.canvas, "image/jpeg", quality);
+      best = { blob, width, height, quality };
+      if (blob.size <= targetBytes) break;
+      if (quality > 0.48) {
+        quality = Math.max(0.42, quality - 0.08);
+      } else {
+        const scale = 0.88;
+        const nextWidth = Math.max(1, Math.floor(width * scale));
+        const nextHeight = Math.max(1, Math.floor(height * scale));
+        if (nextWidth === width && nextHeight === height) break;
+        width = nextWidth;
+        height = nextHeight;
+        quality = 0.82;
+      }
+    }
+    return best;
+  }
+
+  async function imageTool(tool) {
+    const accepted = tool.kind === "heic"
+      ? ".heic,.heif,image/heic,image/heif,image/jpeg,image/png"
+      : "image/*";
+    const picker = addImagePicker(accepted);
+    let targetInput = null;
+    let preset = null;
+
+    if (tool.kind === "compress") {
+      const field = makeField("Target file size (KB)", "target-size", "number", String(tool.target || 50),
+        "This is a target, not a promise. The result shows the actual file size.");
+      field.input.min = "10";
+      field.input.max = "10000";
+      field.input.step = "5";
+      targetInput = field.input;
+      root.append(field.wrapper);
+    }
+
+    if (tool.kind === "passport") {
+      const field = node("div", "field");
+      const label = node("label", "", "Photo size preset");
+      label.htmlFor = "photo-preset";
+      preset = document.createElement("select");
+      preset.id = "photo-preset";
+      [
+        ["413x531", "35 × 45 mm · 300 DPI"],
+        ["600x600", "2 × 2 inches · 300 DPI"],
+        ["472x590", "40 × 50 mm · 300 DPI"]
+      ].forEach(([value, text]) => {
+        const option = node("option", "", text);
+        option.value = value;
+        preset.append(option);
+      });
+      field.append(label, preset, node("p", "hint", "A centered crop is used. Check face position, background and the receiving authority's photo rules."));
+      root.append(field);
+    }
+
+    const controls = node("div", "actions");
+    const run = makeButton(tool.kind === "compress" ? "Compress image" : tool.kind === "passport" ? "Resize photo" : "Convert to " + tool.to);
+    const clear = makeButton("Clear", true);
+    controls.append(run, clear);
+    root.append(controls);
+    clear.addEventListener("click", () => picker.clear());
+
+    run.addEventListener("click", async () => {
+      const file = picker.file;
+      if (!file) return report("Choose an image first.");
+      if (tool.kind === "heic" && !/\.hei[cf]$/i.test(file.name) && !/hei[cf]/i.test(file.type)) {
+        return report("Choose a HEIC or HEIF file for this converter.");
+      }
+      run.disabled = true;
+      clearResult();
+      report("Processing locally on this device…");
+
+      try {
+        const image = await loadImage(file);
+        let blob;
+        let filename;
+        let detail;
+
+        if (tool.kind === "compress") {
+          const targetKb = Number(targetInput.value);
+          if (!Number.isFinite(targetKb) || targetKb < 10 || targetKb > 10000) {
+            throw new Error("Choose a target between 10 KB and 10,000 KB.");
+          }
+          const compressed = await compressImage(image, targetKb * 1024);
+          blob = compressed.blob;
+          filename = safeFilename(file.name) + "-compressed.jpg";
+          detail = formatBytes(blob.size) + " · " + compressed.width + " × " + compressed.height + " px · " +
+            (blob.size <= targetKb * 1024 ? "Target reached" : "Closest result found; target not reached");
+        } else if (tool.kind === "passport") {
+          const dimensions = preset.value.split("x").map(Number);
+          const canvas = drawCenterCrop(image, dimensions[0], dimensions[1], "#ffffff");
+          blob = await canvasBlob(canvas, "image/jpeg", 0.94);
+          filename = safeFilename(file.name) + "-passport.jpg";
+          detail = dimensions[0] + " × " + dimensions[1] + " pixels · Center crop · " + formatBytes(blob.size);
+        } else if (tool.kind === "ico") {
+          const canvas = drawCenterCrop(image, 32, 32, null);
+          const png = await canvasBlob(canvas, "image/png");
+          const pngBytes = new Uint8Array(await png.arrayBuffer());
+          const bytes = new Uint8Array(22 + pngBytes.length);
+          const view = new DataView(bytes.buffer);
+          view.setUint16(0, 0, true);
+          view.setUint16(2, 1, true);
+          view.setUint16(4, 1, true);
+          bytes[6] = 32;
+          bytes[7] = 32;
+          view.setUint16(10, 1, true);
+          view.setUint16(12, 32, true);
+          view.setUint32(14, pngBytes.length, true);
+          view.setUint32(18, 22, true);
+          bytes.set(pngBytes, 22);
+          blob = new Blob([bytes], { type: "image/x-icon" });
+          filename = safeFilename(file.name) + ".ico";
+          detail = "Single 32 × 32 pixel icon · " + formatBytes(blob.size);
+        } else {
+          const background = tool.mime === "image/jpeg" ? "#ffffff" : null;
+          const pair = createCanvas(image.naturalWidth, image.naturalHeight, background);
+          pair.context.drawImage(image, 0, 0);
+          blob = await canvasBlob(pair.canvas, tool.mime, 0.94);
+          if (blob.type !== tool.mime) throw new Error("Your browser cannot encode " + tool.to + " images.");
+          filename = safeFilename(file.name) + "." + tool.ext;
+          detail = image.naturalWidth + " × " + image.naturalHeight + " pixels · " + formatBytes(blob.size);
+        }
+
+        saveBlob(blob, filename, detail);
+      } catch (error) {
+        report(error.message || "The image could not be processed. Try another file or browser.");
+      } finally {
+        run.disabled = false;
+      }
+    });
+  }
+
+  function addCopyButton(getValue, label) {
+    const copy = makeButton(label || "Copy result", true);
+    copy.addEventListener("click", async () => {
+      const value = getValue();
+      if (!value) return report("There is no result to copy yet.");
+      try {
+        await navigator.clipboard.writeText(value);
+        report("Copied to clipboard.");
+      } catch {
+        report("Clipboard access is unavailable. Select the result and copy it manually.");
+      }
+    });
+    root.append(copy);
+  }
+
+  function unitTool(tool) {
+    const field = makeField("Value in " + tool.from, "unit-value", "number", "1", "Enter a whole number or decimal. The result updates as you type.");
+    field.input.step = "any";
+    field.input.inputMode = "decimal";
+    root.append(field.wrapper);
+    const output = node("div", "result");
+    output.append(node("strong", "", "Converted value"));
+    const value = node("output", "conversion-value", "");
+    value.setAttribute("aria-live", "polite");
+    output.append(value, node("p", "muted", "Formula: " + tool.formula));
+    root.append(output);
+    const update = () => {
+      const text = field.input.value.trim();
+      if (!text) { value.textContent = "Enter a value to see the result."; return; }
+      const number = Number(text);
+      if (!Number.isFinite(number)) { value.textContent = "Enter a valid number."; return; }
+      value.textContent = (number * tool.factor).toLocaleString(undefined, { maximumFractionDigits: tool.precision || 6 }) + " " + tool.to;
+    };
+    field.input.addEventListener("input", update);
+    update();
+    addCopyButton(() => value.textContent.replace("Enter a value to see the result.", "").trim());
+  }
+
+  function jsonCsvTool(tool) {
+    const jsonToCsv = tool.mode === "json-to-csv";
+    const input = makeField("Paste " + (jsonToCsv ? "JSON" : "CSV"), "data-input", "textarea",
+      jsonToCsv ? '[{"name":"Asha","city":"Kochi"},{"name":"Sam","city":"London"}]' : 'name,city\nAsha,Kochi\nSam,London',
+      "You can paste data or open a local " + (jsonToCsv ? ".json" : ".csv") + " file. Processing stays in this browser.");
+    input.input.spellcheck = false;
+    root.append(input.wrapper);
+
+    const fileField = node("div", "field");
+    const fileLabel = node("label", "", "Or choose a local file");
+    fileLabel.htmlFor = "data-file";
+    const filePicker = document.createElement("input");
+    filePicker.id = "data-file";
+    filePicker.type = "file";
+    filePicker.accept = jsonToCsv ? ".json,application/json" : ".csv,text/csv";
+    fileField.append(fileLabel, filePicker);
+    root.append(fileField);
+    filePicker.addEventListener("change", async () => {
+      if (!filePicker.files || !filePicker.files[0]) return;
+      try {
+        input.input.value = await readTextFile(filePicker.files[0]);
+        clearResult();
+        report("File loaded. Select Convert when you are ready.");
+      } catch (error) {
+        report(error.message);
+      }
+    });
+
+    const output = makeField("Converted result", "data-output", "textarea", "", "Review this output before importing it into another application.");
+    output.input.readOnly = true;
+    output.input.classList.add("output-input");
+    root.append(output.wrapper);
+
+    const controls = node("div", "actions");
+    const convert = makeButton(jsonToCsv ? "Convert to CSV" : "Convert to JSON");
+    const copy = makeButton("Copy result", true);
+    const download = makeButton("Download result", true);
+    controls.append(convert, copy, download);
+    root.append(controls);
+    let converted = "";
+
+    convert.addEventListener("click", () => {
+      try {
+        converted = jsonToCsv ? core.jsonToCsv(input.input.value) : core.csvToJson(input.input.value);
+        output.input.value = converted;
+        clearResult();
+        report("Conversion complete. Review the result before downloading.");
+      } catch (error) {
+        converted = "";
+        output.input.value = "";
+        report(error.message || "The data could not be converted.");
+      }
+    });
+    copy.addEventListener("click", async () => {
+      if (!converted) return report("Convert the data before copying.");
+      try {
+        await navigator.clipboard.writeText(converted);
+        report("Copied the converted data.");
+      } catch {
+        report("Clipboard unavailable. Select the output and copy it manually.");
+      }
+    });
+    download.addEventListener("click", () => {
+      if (!converted) return report("Convert the data before downloading.");
+      const extension = jsonToCsv ? "csv" : "json";
+      const mime = jsonToCsv ? "text/csv;charset=utf-8" : "application/json;charset=utf-8";
+      saveBlob(new Blob([converted], { type: mime }), "zeroupload-result." + extension);
+    });
+  }
+
+  function textTool(tool) {
+    const urlMode = tool.mode === "url";
+    const input = makeField("Input text", "text-input", "textarea",
+      urlMode ? "Hello world & more" : "ZeroUpload ✓",
+      urlMode ? "Encode one URL component or query value, not a complete URL." : "Base64 is encoding, not encryption.");
+    const output = makeField("Output", "text-output", "textarea", "", "Your converted text appears here.");
+    output.input.readOnly = true;
+    output.input.classList.add("output-input");
+    root.append(input.wrapper, output.wrapper);
+
+    const controls = node("div", "actions");
+    const encode = makeButton(urlMode ? "Encode component" : "Encode Base64");
+    const decode = makeButton(urlMode ? "Decode component" : "Decode Base64", true);
+    const copy = makeButton("Copy output", true);
+    const download = makeButton("Download output", true);
+    controls.append(encode, decode, copy, download);
+    root.append(controls);
+    let converted = "";
+
+    const run = direction => {
+      try {
+        const source = input.input.value;
+        converted = urlMode
+          ? direction === "encode" ? encodeURIComponent(source) : decodeURIComponent(source)
+          : direction === "encode" ? core.encodeBase64Utf8(source) : core.decodeBase64Utf8(source);
+        output.input.value = converted;
+        report(direction === "encode" ? "Encoded successfully." : "Decoded successfully.");
+      } catch (error) {
+        converted = "";
+        output.input.value = "";
+        report(error.message || "The input could not be converted.");
+      }
+    };
+    encode.addEventListener("click", () => run("encode"));
+    decode.addEventListener("click", () => run("decode"));
+    copy.addEventListener("click", async () => {
+      if (!converted) return report("Convert the text before copying.");
+      try {
+        await navigator.clipboard.writeText(converted);
+        report("Copied output.");
+      } catch {
+        report("Clipboard unavailable. Select the output and copy it manually.");
+      }
+    });
+    download.addEventListener("click", () => {
+      if (!converted) return report("Convert the text before downloading.");
+      saveBlob(new Blob([converted], { type: "text/plain;charset=utf-8" }), "zeroupload-output.txt");
+    });
+  }
+
+  function timezoneTool() {
+    const nowIst = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 16);
+    const field = makeField("Date and time in India Standard Time", "ist-time", "datetime-local", nowIst,
+      "IST is UTC+05:30. Choose the date as well as the time to handle US daylight-saving changes.");
+    root.append(field.wrapper);
+
+    const resultBox = node("div", "result");
+    resultBox.append(node("strong", "", "Eastern Time result"));
+    const output = node("output", "conversion-value", "Choose a date and select Convert.");
+    output.setAttribute("aria-live", "polite");
+    const note = node("p", "muted", "");
+    resultBox.append(output, note);
+    root.append(resultBox);
+
+    const run = makeButton("Convert to Eastern Time");
+    root.append(run);
+    run.addEventListener("click", () => {
+      if (!field.input.value) return report("Choose a date and time first.");
+      const date = new Date(field.input.value + ":00+05:30");
+      if (Number.isNaN(date.getTime())) return report("Enter a valid date and time.");
+      output.textContent = new Intl.DateTimeFormat("en-US", {
+        weekday: "long", year: "numeric", month: "long", day: "numeric",
+        hour: "2-digit", minute: "2-digit", timeZone: "America/New_York", timeZoneName: "short"
+      }).format(date);
+      note.textContent = "The result uses New York's date-specific EST or EDT offset.";
+      report("Converted using the browser's time-zone database.");
+    });
+  }
+
+  function timestampTool() {
+    const modeWrapper = node("div", "field");
+    const modeLabel = node("label", "", "Conversion direction");
+    modeLabel.htmlFor = "timestamp-mode";
+    const mode = document.createElement("select");
+    mode.id = "timestamp-mode";
+    [["to-date", "Unix timestamp → readable date"], ["to-timestamp", "Date and time → Unix timestamp"]].forEach(([value, text]) => {
+      const option = node("option", "", text);
+      option.value = value;
+      mode.append(option);
+    });
+    modeWrapper.append(modeLabel, mode);
+    root.append(modeWrapper);
+
+    const value = makeField("Timestamp or date and time", "timestamp-value", "text",
+      String(Math.floor(Date.now() / 1000)),
+      "Choose seconds or milliseconds when converting a number. A date input uses your browser's local time zone.");
+    root.append(value.wrapper);
+
+    const unitWrapper = node("div", "field");
+    const unitLabel = node("label", "", "Timestamp unit");
+    unitLabel.htmlFor = "timestamp-unit";
+    const unit = document.createElement("select");
+    unit.id = "timestamp-unit";
+    [["seconds", "Seconds"], ["milliseconds", "Milliseconds"]].forEach(([id, label]) => {
+      const option = node("option", "", label);
+      option.value = id;
+      unit.append(option);
+    });
+    unitWrapper.append(unitLabel, unit);
+    root.append(unitWrapper);
+
+    const resultBox = node("div", "result");
+    const output = node("output", "conversion-value", "Your result will appear here.");
+    output.setAttribute("aria-live", "polite");
+    resultBox.append(output);
+    root.append(resultBox);
+
+    mode.addEventListener("change", () => {
+      value.input.type = mode.value === "to-date" ? "text" : "datetime-local";
+      value.input.value = mode.value === "to-date"
+        ? String(Math.floor(Date.now() / 1000))
+        : new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      unitWrapper.hidden = mode.value !== "to-date";
+    });
+    const run = makeButton("Convert timestamp");
+    root.append(run);
+    run.addEventListener("click", () => {
+      try {
+        let date;
+        if (mode.value === "to-date") {
+          const numeric = Number(value.input.value.trim());
+          if (!value.input.value.trim() || !Number.isFinite(numeric)) throw new Error("Enter a valid Unix timestamp.");
+          date = new Date(unit.value === "seconds" ? numeric * 1000 : numeric);
+        } else {
+          date = new Date(value.input.value);
+        }
+        if (Number.isNaN(date.getTime())) throw new Error("The date is outside the supported range.");
+        output.textContent = mode.value === "to-date"
+          ? date.toISOString() + "\nUnix seconds: " + Math.floor(date.getTime() / 1000) + "\nUnix milliseconds: " + date.getTime()
+          : (unit.value === "seconds" ? Math.floor(date.getTime() / 1000) : date.getTime()) + " " + unit.value + "\nUTC: " + date.toISOString();
+        report("Conversion complete.");
+      } catch (error) {
+        report(error.message);
+      }
+    });
+    mode.dispatchEvent(new Event("change"));
+  }
+
+  async function initialize() {
+    if (!root) return;
+    if (!core) return report("The shared tool library did not load. Refresh this page and try again.");
+
+    try {
+      const response = await fetch("/tools.json", { cache: "no-cache" });
+      if (!response.ok) throw new Error("Tool settings could not be loaded.");
+      const tools = await response.json();
+      const tool = tools.find(item => item.slug === document.body.dataset.slug);
+      if (!tool) return report("This tool is not configured. Return to the directory to choose another tool.");
+
+      if (["image", "heic", "ico", "compress", "passport"].includes(tool.kind)) await imageTool(tool);
+      else if (tool.kind === "unit") unitTool(tool);
+      else if (tool.kind === "jsoncsv") jsonCsvTool(tool);
+      else if (tool.kind === "text") textTool(tool);
+      else if (tool.kind === "timezone") timezoneTool();
+      else if (tool.kind === "timestamp") timestampTool();
+      else report("This page does not have a converter assigned.");
+    } catch (error) {
+      report(error.message || "The tool could not start. Refresh the page and try again.");
+    }
+  }
+
+  initialize();
 })();
