@@ -332,5 +332,31 @@
     "description": "Convert Unix timestamps to readable dates and convert dates back to Unix seconds.",
     "intro": "Unix timestamps count time from 1970-01-01 00:00:00 UTC. This tool supports seconds and milliseconds.",
     "kind": "timestamp"
+  },
+  {
+    "slug": "developer-tools",
+    "title": "Developer Tools Toolkit",
+    "category": "Developer tools",
+    "type": "hub",
+    "from": "Developer utilities",
+    "to": "Browser-based tools",
+    "mime": null,
+    "extension": null,
+    "description": "Format JSON, encode Base64 and URLs, decode JWT payloads, generate UUIDs and passwords, hash text, test regular expressions and more.",
+    "intro": "A collection of practical developer utilities that run locally in your browser. JWT decoding only reads the payload; it does not verify signatures.",
+    "kind": "hub"
+  },
+  {
+    "slug": "calculators",
+    "title": "Everyday Calculators Toolkit",
+    "category": "Calculators",
+    "type": "hub",
+    "from": "Values",
+    "to": "Calculated results",
+    "mime": null,
+    "extension": null,
+    "description": "Calculate percentages, discounts, GST, loan EMIs, interest, age, date differences, BMI, CAGR, profit margins and shared tips.",
+    "intro": "Use a focused collection of everyday calculators. Results are computed in your browser; verify important financial, health and date-related results independently.",
+    "kind": "hub"
   }
 ]
