@@ -1,0 +1,41 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const fail = [];
+const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
+const tools = JSON.parse(read("tools.json"));
+const supported = new Set(["image","heic","ico","compress","passport","unit","jsoncsv","timezone","text","timestamp"]);
+if (!Array.isArray(tools) || tools.length < 20) fail.push("tools.json must contain at least 20 tool definitions");
+const slugs = new Set();
+for (const tool of tools) {
+  if (!tool.slug || slugs.has(tool.slug)) fail.push("Missing or duplicate slug: " + tool.slug);
+  slugs.add(tool.slug);
+  if (tool.kind !== tool.type || !supported.has(tool.kind)) fail.push("Missing/unsupported engine kind for " + tool.slug);
+  if (!tool.title || !tool.description || !tool.intro) fail.push("Missing copy for " + tool.slug);
+  const pagePath = path.join(root, tool.slug, "index.html");
+  if (!fs.existsSync(pagePath)) fail.push("Missing static page: " + tool.slug + "/index.html");
+  else {
+    const html = fs.readFileSync(pagePath, "utf8");
+    if (!html.includes('data-slug="' + tool.slug + '"')) fail.push("Page slug mismatch: " + tool.slug);
+    if (!html.includes('rel="canonical"')) fail.push("Missing canonical URL: " + tool.slug);
+    if (!html.includes("<h1>")) fail.push("Missing H1: " + tool.slug);
+    if (!html.includes("Frequently asked questions")) fail.push("Missing FAQ section: " + tool.slug);
+  }
+}
+for (const file of ["index.html","home.js","app.js","style.css","favicon.svg","robots.txt","sitemap.xml","llms.txt","wrangler.toml","_headers","about/index.html","how-it-works/index.html","contact/index.html","privacy/index.html","terms/index.html","404.html"]) {
+  if (!fs.existsSync(path.join(root,file))) fail.push("Missing required file: " + file);
+}
+const sitemap = read("sitemap.xml");
+for (const slug of slugs) if (!sitemap.includes("https://zeroupload.online/" + slug + "/")) fail.push("Sitemap missing " + slug);
+if (!sitemap.includes("https://zeroupload.online/")) fail.push("Sitemap missing homepage");
+if (!read("robots.txt").includes("https://zeroupload.online/sitemap.xml")) fail.push("robots.txt missing sitemap URL");
+if (!read("index.html").includes("/home.js")) fail.push("Homepage missing home.js");
+if (!read("app.js").includes("tool.kind==='unit'")) fail.push("Unit converter dispatcher missing");
+if (fail.length) {
+  console.error("ZeroUpload validation failed:");
+  fail.forEach(x => console.error(" - " + x));
+  process.exit(1);
+}
+console.log("ZeroUpload validation passed: " + tools.length + " tool pages and required SEO/legal assets found.");
