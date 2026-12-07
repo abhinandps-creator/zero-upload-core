@@ -23,14 +23,14 @@ Some operations have limitations: JPG cannot retain transparency; canvas compres
 
 ## Deploy to Cloudflare
 
-This repository keeps an existing unrelated site at its root. ZeroUpload is isolated in `/zeroupload`.
+This is a standalone repository for ZeroUpload. All site files live at the repository root; it contains no DocuWorko project files.
 
-The GitHub Actions workflow deploys only when `zeroupload/**` or the ZeroUpload deployment workflow changes on `main`. In GitHub repository settings, add these Actions secrets:
+The GitHub Actions workflow at `.github/workflows/deploy.yml` validates the site on pushes to `main` and can deploy it to Cloudflare when the required repository secrets are configured. In GitHub repository settings, add these Actions secrets:
 
 - `CLOUDFLARE_API_TOKEN`: a Cloudflare API token with permission to deploy Workers.
 - `CLOUDFLARE_ACCOUNT_ID`: the target Cloudflare account ID.
 
-Then open **Actions → Deploy ZeroUpload to Cloudflare Workers → Run workflow**. The same workflow runs automatically after changes to the ZeroUpload folder. The first deployment publishes the Worker to its `workers.dev` address.
+Then open **Actions → Validate and deploy ZeroUpload → Run workflow**. The same workflow runs automatically after changes to the ZeroUpload folder. The first deployment publishes the Worker to its `workers.dev` address.
 
 ### Connect zeroupload.online
 
@@ -39,7 +39,7 @@ Then open **Actions → Deploy ZeroUpload to Cloudflare Workers → Run workflow
 3. Add a redirect rule from `www` to the canonical apex domain (or choose the opposite direction and update every canonical/sitemap URL consistently).
 4. Wait for Cloudflare to provision TLS, then test the home page, one converter, the sitemap and the privacy/contact pages over HTTPS.
 
-The connected Cloudflare account and DNS zone are not configured by the GitHub repository itself. Do not mark the domain live until these steps and the live checks succeed.
+The connected Cloudflare account and DNS zone are not configured by the GitHub repository itself. The site is not live until deployment and domain setup are completed. Do not mark the domain live until these steps and the live checks succeed.
 
 ## AdSense and search launch checklist
 
@@ -58,10 +58,9 @@ Search engines and AI answer systems decide crawling, citation and rankings inde
 
 ## Local preview
 
-Serve this folder with any static web server. For example:
+Serve the repository root with any static web server. For example:
 
 ```bash
-cd zeroupload
 python3 -m http.server 8080
 ```
 
