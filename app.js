@@ -238,6 +238,19 @@
 
     function choose(file) {
       if (!file) return;
+      if (file.size > 40 * 1024 * 1024) {
+        selectedFile = null;
+        previewRequest += 1;
+        input.value = "";
+        meta.textContent = "File is too large: " + formatBytes(file.size);
+        preview.hidden = true;
+        preview.removeAttribute("src");
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+        clearResult();
+        report("Choose an image smaller than 40 MB to protect device memory.");
+        return;
+      }
       if (!fileMatchesAccept(file, accept)) {
         selectedFile = null;
         previewRequest += 1;
