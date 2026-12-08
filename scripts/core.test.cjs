@@ -157,3 +157,20 @@ test("toolkit pages bootstrap the local engine without server action registries"
   assert.ok(!developer.includes("registry.filter(item => item.developerAction"));
   assert.ok(!calculators.includes('registry.filter(item => item.kind === "calculator")'));
 });
+test("age calculator handles birthdays, leap days, month ends and invalid ranges", () => {
+  const age = (birth, on) => core.calculate("age", { a: birth, b: on });
+  assert.equal(age("2000-06-15", "2026-06-14")[0].value, "25 years, 11 months, 30 days");
+  assert.equal(age("2000-06-15", "2026-06-15")[0].value, "26 years, 0 months, 0 days");
+  assert.equal(age("2000-02-29", "2023-02-28")[0].value, "23 years, 0 months, 0 days");
+  assert.equal(age("2000-01-31", "2000-02-29")[0].value, "0 years, 1 months, 0 days");
+  assert.equal(age("2020-12-31", "2021-01-01")[0].value, "0 years, 0 months, 1 days");
+  assert.throws(() => age("2026-01-01", "2025-12-31"), /on or after/i);
+  assert.throws(() => age("2001-02-29", "2026-01-01"), /real calendar date/i);
+  assert.equal(age("2000-06-15", "2026-06-15")[1].value, "312 months");
+});
+
+test("age calculator renders both date controls as native date inputs", () => {
+  const fs = require("node:fs");
+  const source = fs.readFileSync(require.resolve("../calculators.js"), "utf8");
+  assert.ok(source.includes("const isDate = action === \"age\" || action === \"date\";"));
+});
