@@ -96,7 +96,7 @@ test("file picker MIME and extension matching accepts allowed formats only", () 
 test("service worker revalidates app code and navigations after releases", () => {
   const fs = require("node:fs");
   const worker = fs.readFileSync(require.resolve("../sw.js"), "utf8");
-  assert.match(worker, /zeroupload-shell-v7/);
+  assert.match(worker, /zeroupload-shell-v10/);
   assert.match(worker, /isAppCode/);
   assert.match(worker, /fetch\(request\)\.then/);
   assert.match(worker, /caches\.match\(request\)/);
@@ -210,4 +210,26 @@ test("age calculator blocks future birth dates and supports keyboard calculate",
 test("calculator toolkit loads shared interface styles", () => {
   const source = require("node:fs").readFileSync(require.resolve("../calculators/index.html"), "utf8");
   assert.match(source, /href="\/tool-ui\.css"/);
+});
+
+
+test("every registered tool kind is handled by the application dispatcher", () => {
+  const fs = require("node:fs");
+  const tools = JSON.parse(fs.readFileSync(require.resolve("../tools.json"), "utf8"));
+  const app = fs.readFileSync(require.resolve("../app.js"), "utf8");
+  const kinds = new Set(tools.map(tool => tool.kind));
+  for (const kind of kinds) {
+    if (["hub"].includes(kind)) continue;
+    assert.ok(app.includes('tool.kind === "' + kind + '"') || (["image","heic","ico","compress","passport"].includes(kind) && app.includes('["image", "heic", "ico", "compress", "passport"]')), "dispatcher missing " + kind);
+  }
+});
+
+test("all 52 registered tool pages exist and point at the shared engine", () => {
+  const fs = require("node:fs");
+  const tools = JSON.parse(fs.readFileSync(require.resolve("../tools.json"), "utf8"));
+  for (const tool of tools) {
+    const page = fs.readFileSync(require.resolve("../" + tool.slug + "/index.html"), "utf8");
+    assert.ok(page.includes('data-slug="' + tool.slug + '"'));
+    assert.ok(page.includes('src="/app.js"'));
+  }
 });
