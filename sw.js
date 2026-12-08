@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "zeroupload-shell-v7";
+const CACHE_NAME = "zeroupload-shell-v8";
 const CORE_ASSETS = [
   "/", "/index.html", "/style.css", "/home.css", "/tool-ui.css", "/home.js",
   "/tool-core.js", "/tools.json", "/manifest.webmanifest", "/favicon.svg",
