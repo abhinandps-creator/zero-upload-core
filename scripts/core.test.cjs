@@ -194,7 +194,7 @@ test("image preview has a compatible fallback and guards stale async previews", 
 
 test("calculator action buttons use named icons, including calculate", () => {
   const source = require("node:fs").readFileSync(require.resolve("../calculators.js"), "utf8");
-  assert.ok(source.includes("[/calculate/i"), "calculate action should have an icon");
+  assert.ok(source.includes("/calculate/i.test(text)"), "calculate action should have an icon");
   assert.match(source, /Copy result/);
   assert.match(source, /Reset/);
   assert.match(source, /calculator-result__icon/);
