@@ -180,3 +180,35 @@
 }
 
 .tool-group__meta{display:flex;align-items:center;gap:13px}.tool-group__more{color:#4263d6;font-size:11px;font-weight:850;text-decoration:none}.tool-group__more:hover{text-decoration:underline}@media(max-width:680px){.tool-group__meta{gap:8px;flex-direction:column;align-items:flex-end}}
+
+
+/* Refined, consistent icon tiles for the complete tool directory. */
+.tool-card__icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(78,101,170,.10);
+  border-radius: 13px;
+  background: linear-gradient(145deg,#f0f4ff,#e6edff);
+  color: #3154d3;
+  font-family: "Apple Color Emoji","Segoe UI Emoji",sans-serif;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
+}
+.tool-card__icon[data-icon-category="developer-tools"] { background: linear-gradient(145deg,#f1edff,#e9e3ff); }
+.tool-card__icon[data-icon-category="calculators"] { background: linear-gradient(145deg,#e9f8f1,#dcf3e7); }
+.tool-card__icon[data-icon-category^="image"] { background: linear-gradient(145deg,#fff3e9,#ffe8d8); }
+.tool-card__icon[data-icon-category="data-conversion"] { background: linear-gradient(145deg,#e9f5ff,#dceeff); }
+.tool-card__icon[data-icon-category="text-utilities"] { background: linear-gradient(145deg,#fff0f5,#ffe4ed); }
+.tool-card__icon[data-icon-category="time-conversion"] { background: linear-gradient(145deg,#eaf8fb,#ddf2f6); }
+.tool-card__icon[data-icon-category="unit-conversion"] { background: linear-gradient(145deg,#f3f5e9,#e9efd8); }
+.tool-card__content { gap: 1px; }
+.tool-card strong { font-size: 14px; line-height: 1.4; }
+.tool-card__description { font-size: 11.5px; }
+@media (max-width:680px) {
+  .tool-card__icon { flex-basis: 42px; width: 42px; height: 42px; font-size: 20px; }
+}
