@@ -31,4 +31,31 @@
   <url><loc>https://zeroupload.online/unix-timestamp-converter/</loc></url>
 <url><loc>https://zeroupload.online/developer-tools/</loc></url>
 <url><loc>https://zeroupload.online/calculators/</loc></url>
+  <url><loc>https://zeroupload.online/image-cropper/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://zeroupload.online/image-rotator/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://zeroupload.online/image-watermark/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://zeroupload.online/image-to-data-url/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://zeroupload.online/word-counter/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://zeroupload.online/case-converter/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://zeroupload.online/remove-duplicate-lines/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://zeroupload.online/text-sort-lines/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://zeroupload.online/character-frequency/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://zeroupload.online/json-validator/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://zeroupload.online/html-minifier/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://zeroupload.online/markdown-to-html/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://zeroupload.online/xml-formatter/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://zeroupload.online/yaml-json-converter/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://zeroupload.online/percentage-change-calculator/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://zeroupload.online/average-calculator/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://zeroupload.online/date-add-subtract-calculator/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://zeroupload.online/gpa-calculator/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://zeroupload.online/loan-affordability-calculator/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://zeroupload.online/fuel-cost-calculator/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://zeroupload.online/age-in-days-calculator/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://zeroupload.online/data-size-converter/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://zeroupload.online/temperature-converter/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://zeroupload.online/speed-converter/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://zeroupload.online/volume-converter/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://zeroupload.online/length-converter/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://zeroupload.online/weight-converter/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
 </urlset>
