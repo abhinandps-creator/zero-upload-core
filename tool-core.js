@@ -313,15 +313,15 @@
       if (addMonthsClamped(cursor, months).timestamp > end.timestamp) months -= 1;
       cursor = addMonthsClamped(cursor, months);
       const remainingDays = Math.round((end.timestamp - cursor.timestamp) / 86400000);
+      const plural = (count, unit) => count + " " + unit + (count === 1 ? "" : "s");
       return [
-        { label: "Age", value: years + " years, " + months + " months, " + remainingDays + " days" },
-        { label: "Total months", value: (years * 12 + months).toLocaleString("en-US") + " months" },
-        { label: "Total days", value: days.toLocaleString("en-US") + " days" },
+        { label: "Age", value: [plural(years, "year"), plural(months, "month"), plural(remainingDays, "day")].join(", ") },
+        { label: "Total months", value: plural(years * 12 + months, "month") },
+        { label: "Total days", value: plural(days, "day") },
         { label: "Next birthday", value: (() => {
-          let next = addMonthsClamped(start, (years + 1) * 12);
-          if (next.timestamp < end.timestamp) next = addMonthsClamped(start, (years + 2) * 12);
+          const next = addMonthsClamped(start, (years + 1) * 12);
           const until = Math.max(0, Math.round((next.timestamp - end.timestamp) / 86400000));
-          return until + (until === 1 ? " day" : " days");
+          return plural(until, "day");
         })() }
       ];
     }
