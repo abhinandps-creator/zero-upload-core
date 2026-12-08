@@ -397,3 +397,40 @@
   .calculator-result__row { align-items: flex-start; flex-direction: column; gap: 3px; }
   .calculator-result__row strong { text-align: left; }
 }
+
+/* Consistent compact action icons across image, developer and calculator tools. */
+.tool-page .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.tool-page .btn__icon {
+  display: inline-grid;
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  place-items: center;
+  border-radius: 6px;
+  background: rgba(255,255,255,.17);
+  font-size: 15px;
+  line-height: 1;
+}
+.tool-page .btn.secondary .btn__icon {
+  background: #e5ebfb;
+  color: var(--tool-blue);
+}
+.tool-page .drop-zone__icon {
+  font-size: 0;
+}
+.tool-page .drop-zone__icon::before {
+  content: "↑";
+  font-size: 25px;
+}
+.tool-page .preview {
+  width: auto;
+  height: auto;
+  max-width: min(100%, 440px);
+  max-height: 280px;
+  background: repeating-conic-gradient(#f0f2f7 0% 25%, #fff 0% 50%) 50% / 16px 16px;
+}
