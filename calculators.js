@@ -190,13 +190,16 @@
       const id = "calculator-" + key;
       const label = element("label", "", labelText);
       label.htmlFor = id;
-      const isDate = labelText.toLowerCase().includes("date");
+      // The age "calculate on" field is also a date, despite its label
+      // not containing the word "date". Use native date inputs for all date actions.
+      const isDate = action === "age" || action === "date";
       const input = document.createElement("input");
       input.id = id;
       input.type = isDate ? "date" : "number";
       input.step = "any";
       if (defaultValue) input.value = defaultValue;
       if (action === "age" && key === "b") input.value = today();
+      if (isDate) input.setAttribute("autocomplete", "off");
       wrapper.append(label, input, element("p", "hint", hint));
       fields.append(wrapper);
       inputs.push({ key, input });
