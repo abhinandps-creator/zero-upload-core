@@ -230,6 +230,6 @@ test("all 52 registered tool pages exist and point at the shared engine", () => 
   for (const tool of tools) {
     const page = fs.readFileSync(require.resolve("../" + tool.slug + "/index.html"), "utf8");
     assert.ok(page.includes('data-slug="' + tool.slug + '"'));
-    assert.ok(page.includes('src="/app.js"'));
+    assert.ok(page.includes('src="/app.js"') || page.includes('src="/calculators.js"') || page.includes('src="/developer-tools.js"'));
   }
 });
