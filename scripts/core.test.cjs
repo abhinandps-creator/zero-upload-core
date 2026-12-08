@@ -271,7 +271,7 @@ test("all 77 homepage tool cards use accessible content-specific SVG artwork", (
   const fs = require("node:fs");
   const html = fs.readFileSync(require.resolve("../index.html"), "utf8");
   const script = fs.readFileSync(require.resolve("../home.js"), "utf8");
-  const cards = html.match(/<a class="tool-card[^"]*"[^>]*>[\\s\\S]*?<\\/a>/g) || [];
+  const cards = html.match(/<a class="tool-card[^"]*"[^>]*>[\s\S]*?<\/a>/g) || [];
   assert.equal(cards.length, 77);
   for (const card of cards) {
     assert.match(card, /tool-card__icon--svg/);
