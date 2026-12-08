@@ -96,7 +96,7 @@ test("file picker MIME and extension matching accepts allowed formats only", () 
 test("service worker revalidates app code and navigations after releases", () => {
   const fs = require("node:fs");
   const worker = fs.readFileSync(require.resolve("../sw.js"), "utf8");
-  assert.match(worker, /zeroupload-shell-v13/);
+  assert.match(worker, /zeroupload-shell-v14/);
   assert.match(worker, /isAppCode/);
   assert.match(worker, /fetch\(request\)\.then/);
   assert.match(worker, /caches\.match\(request\)/);
@@ -244,7 +244,7 @@ test("new unit converters use real select controls with selected defaults", () =
 
 test("calculator directory uses valid distinct SVG icons", () => {
   const html = require("node:fs").readFileSync(require.resolve("../index.html"), "utf8");
-  assert.equal((html.match(/tool-card__icon--svg/g) || []).length, 12);
+  assert.equal((html.match(/tool-card__icon--svg/g) || []).length, 77);
   assert.ok(!html.includes('<path d="<'));
 });
 
