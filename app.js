@@ -54,11 +54,12 @@
     const rules = accept.split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
     const name = String(file.name || "").toLowerCase();
     const type = String(file.type || "").toLowerCase();
+    const imageExtensions = /\.(?:avif|bmp|gif|heic|heif|jfif|jpe?g|png|svg|tiff?|webp)$/i;
     return rules.some(rule => rule.startsWith(".")
       ? name.endsWith(rule)
       : rule.endsWith("/*")
-        ? type.startsWith(rule.slice(0, -1))
-        : type === rule);
+        ? type.startsWith(rule.slice(0, -1)) || (rule === "image/*" && imageExtensions.test(name))
+        : type === rule || (!type && rule.startsWith("image/") && imageExtensions.test(name)));
   }
 
   const formatBytes = bytes => bytes < 1024
@@ -118,6 +119,9 @@
         image.src = url;
       });
       if (!image.naturalWidth || !image.naturalHeight) throw new Error("The selected image has invalid dimensions.");
+      if (image.naturalWidth * image.naturalHeight > 40000000) {
+        throw new Error("This image exceeds the 40-megapixel processing limit. Resize it on your device and try again.");
+      }
       return image;
     } finally {
       URL.revokeObjectURL(url);
@@ -338,7 +342,7 @@
 
   async function imageTool(tool) {
     const accepted = tool.kind === "heic"
-      ? ".heic,.heif,image/heic,image/heif,image/jpeg,image/png"
+      ? ".heic,.heif,image/heic,image/heif"
       : "image/*";
     const picker = addImagePicker(accepted);
     let targetInput = null;
@@ -508,6 +512,10 @@
     filePicker.addEventListener("change", async () => {
       if (!filePicker.files || !filePicker.files[0]) return;
       const file = filePicker.files[0];
+      if (file.size > 10 * 1024 * 1024) {
+        filePicker.value = "";
+        return report("Choose a data file smaller than 10 MB to keep processing responsive.");
+      }
       if (!fileMatchesAccept(file, filePicker.accept)) {
         filePicker.value = "";
         return report("Choose a supported " + (jsonToCsv ? "JSON" : "CSV") + " file.");
