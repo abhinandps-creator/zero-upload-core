@@ -179,7 +179,7 @@ test("age calculator renders both date controls as native date inputs", () => {
 test("age calculator reports the next birthday after the selected date", () => {
   const next = (birth, on) => core.calculate("age", { a: birth, b: on }).find(row => row.label === "Next birthday").value;
   assert.equal(next("2000-06-15", "2026-06-14"), "1 day");
-  assert.equal(next("2000-06-15", "2026-06-15"), "366 days");
+  assert.equal(next("2000-06-15", "2026-06-15"), "365 days");
   assert.equal(next("2000-06-15", "2026-06-16"), "364 days");
   assert.equal(next("2000-02-29", "2023-02-28"), "365 days");
 });
