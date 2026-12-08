@@ -243,3 +243,19 @@
 .tool-card__icon--svg svg rect {
   vector-effect: non-scaling-stroke;
 }
+
+
+/* Precise, consistent icon treatment for all 77 directory tools. */
+.tool-card__icon--svg { display:grid; place-items:center; }
+.tool-card__icon--svg .tool-icon-svg { display:block; width:25px; height:25px; flex:0 0 auto; overflow:visible; }
+.tool-card__icon--svg svg { vector-effect:non-scaling-stroke; }
+.tool-card__icon--svg[data-icon-category="developer-tools"] { color:#5b4bd8; background:linear-gradient(145deg,#f1edff,#e7e2ff); }
+.tool-card__icon--svg[data-icon-category="calculators"] { color:#177c5b; background:linear-gradient(145deg,#e9f8f1,#d9f1e5); }
+.tool-card__icon--svg[data-icon-category^="image"] { color:#b65d22; background:linear-gradient(145deg,#fff3e9,#ffe6d3); }
+.tool-card__icon--svg[data-icon-category="data-conversion"] { color:#2470b8; background:linear-gradient(145deg,#e9f5ff,#dceeff); }
+.tool-card__icon--svg[data-icon-category="text-utilities"] { color:#b13c72; background:linear-gradient(145deg,#fff0f5,#ffe4ed); }
+.tool-card__icon--svg[data-icon-category="time-conversion"] { color:#197a8c; background:linear-gradient(145deg,#eaf8fb,#ddf2f6); }
+.tool-card__icon--svg[data-icon-category="unit-conversion"] { color:#6b7c2e; background:linear-gradient(145deg,#f3f5e9,#e9efd8); }
+.tool-card__icon--svg[data-icon-category="image-editing"] { color:#b65d22; background:linear-gradient(145deg,#fff3e9,#ffe6d3); }
+.tool-icon-svg path,.tool-icon-svg circle,.tool-icon-svg rect,.tool-icon-svg ellipse { vector-effect:non-scaling-stroke; }
+@media (max-width:680px) { .tool-card__icon--svg .tool-icon-svg { width:24px;height:24px; } }
