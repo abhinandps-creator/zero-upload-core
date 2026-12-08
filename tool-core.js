@@ -314,15 +314,19 @@
       cursor = addMonthsClamped(cursor, months);
       const remainingDays = Math.round((end.timestamp - cursor.timestamp) / 86400000);
       const plural = (count, unit) => count + " " + unit + (count === 1 ? "" : "s");
+      const thisYearBirthday = addMonthsClamped(start, years * 12);
+      const nextBirthdayDate = thisYearBirthday.timestamp > end.timestamp
+        ? thisYearBirthday
+        : addMonthsClamped(start, (years + 1) * 12);
+      const nextBirthday = plural(
+        Math.round((nextBirthdayDate.timestamp - end.timestamp) / 86400000),
+        "day"
+      );
       return [
         { label: "Age", value: [plural(years, "year"), plural(months, "month"), plural(remainingDays, "day")].join(", ") },
         { label: "Total months", value: plural(years * 12 + months, "month") },
         { label: "Total days", value: plural(days, "day") },
-        { label: "Next birthday", value: (() => {
-          const next = addMonthsClamped(start, (years + 1) * 12);
-          const until = Math.max(0, Math.round((next.timestamp - end.timestamp) / 86400000));
-          return plural(until, "day");
-        })() }
+        { label: "Next birthday", value: nextBirthday }
       ];
     }
     if (action === "bmi") {
