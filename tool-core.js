@@ -314,12 +314,12 @@
       cursor = addMonthsClamped(cursor, months);
       const remainingDays = Math.round((end.timestamp - cursor.timestamp) / 86400000);
       const plural = (count, unit) => count + " " + unit + (count === 1 ? "" : "s");
-      const thisYearBirthday = addMonthsClamped(start, years * 12);
-      const nextBirthdayDate = thisYearBirthday.timestamp > end.timestamp
-        ? thisYearBirthday
-        : addMonthsClamped(start, (years + 1) * 12);
+      const nextBirthdayYear = end.timestamp < addMonthsClamped(start, years * 12).timestamp
+        ? years
+        : years + 1;
+      const nextBirthdayDate = addMonthsClamped(start, nextBirthdayYear * 12);
       const nextBirthday = plural(
-        Math.max(0, Math.round((nextBirthdayDate.timestamp - end.timestamp) / 86400000)),
+        Math.round((nextBirthdayDate.timestamp - end.timestamp) / 86400000),
         "day"
       );
       return [
