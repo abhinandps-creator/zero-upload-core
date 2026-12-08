@@ -3,8 +3,27 @@
 (async () => {
   const root = document.getElementById("tool");
   const status = document.getElementById("status");
-  const core = window.ZeroUploadCore;
-  if (!root || !core) return;
+  if (!root) return;
+  let core = window.ZeroUploadCore;
+  if (!core) {
+    try {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "/tool-core.js";
+        script.onload = resolve;
+        script.onerror = () => reject(new Error("The local tool engine could not be loaded."));
+        document.head.append(script);
+      });
+      core = window.ZeroUploadCore;
+    } catch (error) {
+      if (status) status.textContent = error.message;
+      return;
+    }
+  }
+  if (!core) {
+    if (status) status.textContent = "The local tool engine is unavailable. Refresh this page and try again.";
+    return;
+  }
 
   const order = ["json", "base64", "url", "jwt", "uuid", "hash", "password", "regex", "color", "html", "timestamp", "lorem", "slug", "diff", "csv"];
   const labels = {
@@ -210,21 +229,10 @@
     });
   }
 
-  const response = await fetch("/tools.json", { cache: "no-cache" });
-  if (!response.ok) return setStatus("The developer tool directory could not be loaded. Refresh and try again.");
-  const registry = await response.json();
-  const tools = registry
-    .filter(item => item.developerAction || item.kind === "developer")
-    .map(item => ({
-      id: item.developerAction || item.action,
-      slug: item.slug,
-      title: labels[item.developerAction || item.action] || item.title
-    }))
-    .sort((left, right) => order.indexOf(left.id) - order.indexOf(right.id));
+  // Keep the action registry beside the actual implementations. These are
+  // browser-only utilities and do not depend on a server-provided tool list.
+  const tools = order.map(id => ({ id, title: labels[id] }));
   const byId = new Map(tools.map(item => [item.id, item]));
-  if (tools.length !== order.length || order.some(item => !byId.has(item))) {
-    return setStatus("The developer tool list is incomplete. Please contact support.");
-  }
 
   const requested = document.body.dataset.toolAction || new URLSearchParams(location.search).get("tool") || "json";
   const dedicated = Boolean(document.body.dataset.toolAction);
