@@ -1,12 +1,21 @@
 # ZeroUpload
 
-> Browser-based file converters and calculators.
+> Free online browser-based tools for image conversion, compression, text and data utilities, unit conversion and everyday calculations.
 
-ZeroUpload provides free online utilities for image conversion, image compression, image resizing, unit conversion, CSV and JSON conversion, time conversion, URL encoding and Base64 text conversion.
+ZeroUpload provides practical tools designed to work directly in a modern web browser. The directory includes image conversion, compression and resizing, image editing, text utilities, data conversion, time and unit conversion, developer utilities and calculators.
 
-## Privacy and operation
+## Processing and privacy
 
-The tools are designed to process selected files and input data locally in the visitor's browser. Some optional format support may download a public client-side library from a CDN. Hosting requests may still create ordinary server logs.
+Supported operations process selected files and entered values locally in the visitor's browser rather than sending them to a ZeroUpload conversion server. The website itself loads page assets, scripts, styles and, where required, public libraries. Hosting, security and advertising services may receive ordinary connection information. Browser support, available memory and file characteristics can affect results.
+
+## Main pages
+
+- https://zeroupload.online/
+- https://zeroupload.online/developer-tools/
+- https://zeroupload.online/calculators/
+- https://zeroupload.online/how-it-works/
+- https://zeroupload.online/about/
+- https://zeroupload.online/contact/
 
 ## Tool directory
 
@@ -33,6 +42,33 @@ The tools are designed to process selected files and input data locally in the v
 - https://zeroupload.online/url-encoder-decoder/
 - https://zeroupload.online/text-to-base64/
 - https://zeroupload.online/unix-timestamp-converter/
+- https://zeroupload.online/image-cropper/
+- https://zeroupload.online/image-rotator/
+- https://zeroupload.online/image-watermark/
+- https://zeroupload.online/image-to-data-url/
+- https://zeroupload.online/word-counter/
+- https://zeroupload.online/case-converter/
+- https://zeroupload.online/remove-duplicate-lines/
+- https://zeroupload.online/text-sort-lines/
+- https://zeroupload.online/character-frequency/
+- https://zeroupload.online/json-validator/
+- https://zeroupload.online/html-minifier/
+- https://zeroupload.online/markdown-to-html/
+- https://zeroupload.online/xml-formatter/
+- https://zeroupload.online/yaml-json-converter/
+- https://zeroupload.online/percentage-change-calculator/
+- https://zeroupload.online/average-calculator/
+- https://zeroupload.online/date-add-subtract-calculator/
+- https://zeroupload.online/gpa-calculator/
+- https://zeroupload.online/loan-affordability-calculator/
+- https://zeroupload.online/fuel-cost-calculator/
+- https://zeroupload.online/age-in-days-calculator/
+- https://zeroupload.online/data-size-converter/
+- https://zeroupload.online/temperature-converter/
+- https://zeroupload.online/speed-converter/
+- https://zeroupload.online/volume-converter/
+- https://zeroupload.online/length-converter/
+- https://zeroupload.online/weight-converter/
 
 ## Policies
 
