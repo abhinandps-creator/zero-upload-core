@@ -16,32 +16,36 @@
   // Give every directory card a task-specific visual cue rather than
   // repeating the same generic code or category symbol.
   const taskIcons = {
-    json: "{}", base64: "🔐", url: "🔗", jwt: "🪪", uuid: "🆔", hash: "🔏",
-    password: "🔑", regex: "🔎", color: "🎨", html: "🏷️", timestamp: "⏱️",
-    lorem: "✍️", slug: "🔗", diff: "📝", csv: "📊",
-    percent: "%", discount: "🏷️", gst: "🧾", emi: "🏦", simple: "📈",
-    compound: "📈", age: "🎂", date: "📅", bmi: "⚖️", cagr: "📊",
-    margin: "💹", tip: "🧮",
-    "png-to-webp": "🖼️", "png-to-jpg": "🌄", "jpg-to-png": "🌅",
-    "jpg-to-webp": "🖼️", "webp-to-png": "🌄", "webp-to-jpg": "🌅",
-    "png-to-ico": "🪟", "heic-to-jpg": "📷",
-    "compress-jpg-to-50kb": "🗜️", "compress-image-to-100kb": "📦",
-    "resize-image-for-passport": "🪪",
-    "json-to-csv": "📊", "csv-to-json": "📋",
-    "text-to-base64": "🔐", "url-encoder-decoder": "🔗",
-    "ist-to-est": "🌐", "unix-timestamp-converter": "🕒",
-    "cm-to-inches": "📏", "inches-to-cm": "📐",
-    "kg-to-lbs": "⚖️", "lbs-to-kg": "⚖️",
-    "sq-ft-to-cents": "🏡", "sq-m-to-sq-ft": "📐"
+    json: "JSON", base64: "B64", url: "URL", jwt: "JWT", uuid: "ID", hash: "SHA",
+    password: "PASS", regex: "RE", color: "HEX", html: "HTML", timestamp: "TIME",
+    lorem: "TEXT", slug: "SLUG", diff: "DIFF", csv: "CSV",
+    percent: "%", discount: "OFF", gst: "GST", emi: "EMI", simple: "INT",
+    compound: "CAGR", age: "AGE", date: "DATE", bmi: "BMI", cagr: "CAGR",
+    margin: "MARGIN", tip: "TIP",
+    "png-to-webp": "WEBP", "png-to-jpg": "JPG", "jpg-to-png": "PNG",
+    "jpg-to-webp": "WEBP", "webp-to-png": "PNG", "webp-to-jpg": "JPG",
+    "png-to-ico": "ICO", "heic-to-jpg": "HEIC",
+    "compress-jpg-to-50kb": "50KB", "compress-image-to-100kb": "100KB",
+    "resize-image-for-passport": "ID",
+    "json-to-csv": "CSV", "csv-to-json": "JSON",
+    "text-to-base64": "B64", "url-encoder-decoder": "URL",
+    "ist-to-est": "TZ", "unix-timestamp-converter": "TIME",
+    "cm-to-inches": "CM", "inches-to-cm": "IN",
+    "kg-to-lbs": "KG", "lbs-to-kg": "LBS",
+    "sq-ft-to-cents": "AREA", "sq-m-to-sq-ft": "M²"
   };
   const categoryIcons = {
-    "Developer tools": "⌘", "Calculators": "∑", "Image conversion": "🖼️",
-    "Image compression": "🗜️", "Image resizing": "📐", "Data conversion": "📊",
-    "Text utilities": "🔤", "Time conversion": "🕒", "Unit conversion": "↔", "Image editing": "✂️"
+    "Developer tools": "DEV", "Calculators": "∑", "Image conversion": "IMG",
+    "Image compression": "ZIP", "Image resizing": "SIZE", "Data conversion": "DATA",
+    "Text utilities": "TEXT", "Time conversion": "TIME", "Unit conversion": "UNIT", "Image editing": "EDIT"
   };
   cards.forEach(card => {
     const icon = card.querySelector(".tool-card__icon");
-    if (!icon || icon.querySelector("svg")) return;
+    if (!icon) return;
+    if (icon.querySelector("svg")) {
+      icon.dataset.iconCategory = (card.dataset.category || "tools").toLowerCase().replace(/[^a-z]+/g, "-");
+      return;
+    }
     const href = card.getAttribute("href") || "";
     const queryAction = href.match(/[?&]tool=([^&]+)/)?.[1];
     const path = href.split("?")[0].replace(/^\/+|\/+$/g, "");
