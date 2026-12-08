@@ -1,9 +1,9 @@
 "use strict";
 
-const CACHE_NAME = "zeroupload-shell-v16";
+const CACHE_NAME = "zeroupload-shell-v17";
 const CORE_ASSETS = [
   "/", "/index.html", "/style.css", "/home.css", "/tool-ui.css", "/home.js",
-  "/tool-core.js", "/tools.json", "/manifest.webmanifest", "/favicon.svg",
+  "/tool-core.js", "/tools.json", "/extended-tools.js", "/extended-tools.css", "/extended-tool/index.html", "/manifest.webmanifest", "/favicon.svg",
   "/developer-tools/", "/developer-tools/index.html", "/developer-tools.js",
   "/image-cropper/", "/image-cropper/index.html", "/image-rotator/", "/image-rotator/index.html", "/image-watermark/", "/image-watermark/index.html", "/image-to-data-url/", "/image-to-data-url/index.html", "/word-counter/", "/word-counter/index.html", "/case-converter/", "/case-converter/index.html", "/remove-duplicate-lines/", "/remove-duplicate-lines/index.html", "/text-sort-lines/", "/text-sort-lines/index.html", "/character-frequency/", "/character-frequency/index.html", "/json-validator/", "/json-validator/index.html", "/html-minifier/", "/html-minifier/index.html", "/markdown-to-html/", "/markdown-to-html/index.html", "/xml-formatter/", "/xml-formatter/index.html", "/yaml-json-converter/", "/yaml-json-converter/index.html", "/percentage-change-calculator/", "/percentage-change-calculator/index.html", "/average-calculator/", "/average-calculator/index.html", "/date-add-subtract-calculator/", "/date-add-subtract-calculator/index.html", "/gpa-calculator/", "/gpa-calculator/index.html", "/loan-affordability-calculator/", "/loan-affordability-calculator/index.html", "/fuel-cost-calculator/", "/fuel-cost-calculator/index.html", "/age-in-days-calculator/", "/age-in-days-calculator/index.html", "/data-size-converter/", "/data-size-converter/index.html", "/temperature-converter/", "/temperature-converter/index.html", "/speed-converter/", "/speed-converter/index.html", "/volume-converter/", "/volume-converter/index.html", "/length-converter/", "/length-converter/index.html", "/weight-converter/", "/weight-converter/index.html",
   "/calculators/", "/calculators/index.html", "/calculators.js",

@@ -6,7 +6,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const fail = [];
 const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
 const tools = JSON.parse(read("tools.json"));
-const supported = new Set(["image","heic","ico","compress","passport","unit","jsoncsv","timezone","text","timestamp","hub","imageedit","imagebase64","textutil","mathutil"]);
+const supported = new Set(["image","heic","ico","compress","passport","unit","jsoncsv","timezone","text","timestamp","hub","imageedit","imagebase64","textutil","mathutil","extended"]);
 if (!Array.isArray(tools) || tools.length < 20) fail.push("tools.json must contain at least 20 tool definitions");
 const slugs = new Set();
 for (const tool of tools) {
@@ -15,7 +15,8 @@ for (const tool of tools) {
   if (tool.kind !== tool.type || !supported.has(tool.kind)) fail.push("Missing/unsupported engine kind for " + tool.slug);
   if (!tool.title || !tool.description || !tool.intro) fail.push("Missing copy for " + tool.slug);
   const pagePath = path.join(root, tool.slug, "index.html");
-  if (!fs.existsSync(pagePath)) fail.push("Missing static page: " + tool.slug + "/index.html");
+  if (tool.kind === "extended") { if (!read("_redirects").includes("/" + tool.slug + "/")) fail.push("Missing route: " + tool.slug); }
+  else if (!fs.existsSync(pagePath)) fail.push("Missing static page: " + tool.slug + "/index.html");
   else {
     const html = fs.readFileSync(pagePath, "utf8");
     if (!html.includes('data-slug="' + tool.slug + '"')) fail.push("Page slug mismatch: " + tool.slug);
