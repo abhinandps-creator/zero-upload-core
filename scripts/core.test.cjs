@@ -233,3 +233,17 @@ test("all 52 registered tool pages exist and point at the shared engine", () => 
     assert.ok(page.includes('src="/app.js"') || page.includes('src="/calculators.js"') || page.includes('src="/developer-tools.js"'));
   }
 });
+
+
+test("new unit converters use real select controls with selected defaults", () => {
+  const app = require("node:fs").readFileSync(require.resolve("../app.js"), "utf8");
+  assert.ok(app.includes('type === "select" ? "select"'));
+  assert.ok(app.includes('b.value="MB";c.value="GB"'));
+  assert.ok(app.includes('b.value=({"temperature":"Celsius"'));
+});
+
+test("calculator directory uses valid distinct SVG icons", () => {
+  const html = require("node:fs").readFileSync(require.resolve("../index.html"), "utf8");
+  assert.equal((html.match(/tool-card__icon--svg/g) || []).length, 12);
+  assert.ok(!html.includes('<path d="<'));
+});
