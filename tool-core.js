@@ -319,7 +319,7 @@
         ? thisYearBirthday
         : addMonthsClamped(start, (years + 1) * 12);
       const nextBirthday = plural(
-        Math.round((nextBirthdayDate.timestamp - end.timestamp) / 86400000),
+        Math.max(0, Math.round((nextBirthdayDate.timestamp - end.timestamp) / 86400000)),
         "day"
       );
       return [
