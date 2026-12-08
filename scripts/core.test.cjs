@@ -270,7 +270,7 @@ test("homepage directory totals and category badges match the published cards", 
   assert.equal((html.match(/data-tool-card/g) || []).length, 123);
   assert.match(html, /id="category-count">14</);
   assert.ok(js.includes("categoryTotals.size"));
-  assert.ok(js.includes("categoryTotals.get(button.dataset.categoryFilter)"));
+  assert.ok(js.includes("categoryTotals.get(category)"));
   assert.ok(js.includes('icon.querySelector("svg")'));
 });
 
