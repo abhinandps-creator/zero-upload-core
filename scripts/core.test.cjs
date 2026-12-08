@@ -113,11 +113,11 @@ test("tool pages load the shared engine before fetching tool configuration", () 
 test("image preview uses bounded thumbnail decoding and rejects oversized files", () => {
   const fs = require("node:fs");
   const source = fs.readFileSync(require.resolve("../app.js"), "utf8");
-  assert.match(source, /async function renderSafePreview\\(file\\)/);
-  assert.match(source, /resizeWidth: 960/);
-  assert.match(source, /resizeHeight: 960/);
-  assert.match(source, /40 \\* 1024 \\* 1024/);
-  assert.doesNotMatch(source, /preview\\.src = URL\\.createObjectURL\\(file\\)/);
+  assert.ok(source.includes("async function renderSafePreview(file)"));
+  assert.ok(source.includes("resizeWidth: 960"));
+  assert.ok(source.includes("resizeHeight: 960"));
+  assert.ok(source.includes("40 * 1024 * 1024"));
+  assert.ok(!source.includes("preview.src = URL.createObjectURL(file)"));
 });
 
 test("all tool action builders include accessible icon labels", () => {
