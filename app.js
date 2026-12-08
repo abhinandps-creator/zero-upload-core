@@ -18,19 +18,39 @@
     if (status) status.textContent = message;
   };
 
-  const buttonIcons = [
-    [/convert|resize|compress/i, "⇄"],
-    [/calculate/i, "∑"],
-    [/download/i, "↓"],
-    [/copy/i, "▣"],
-    [/clear|reset/i, "↺"],
-    [/generate|create|run|test|decode|encode|format|compare|hash|check/i, "✦"]
-  ];
+  const iconSvg = name => {
+    const paths = {
+      convert: '<path d="M4 7h15l-3-3"/><path d="m19 7-3 3"/><path d="M20 17H5l3 3"/><path d="m5 17 3-3"/>',
+      calculate: '<rect x="4" y="3" width="16" height="18" rx="2"/><rect x="8" y="7" width="8" height="3" rx="1"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>',
+      download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
+      copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+      reset: '<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/>',
+      tool: '<path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-2-5.8L4 11l6-2.2L12 3Z"/>'
+    };
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", "18");
+    svg.setAttribute("height", "18");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML = paths[name] || paths.tool;
+    return svg;
+  };
 
   const makeButton = (label, secondary) => {
     const button = node("button", secondary ? "btn secondary" : "btn", "");
     button.type = "button";
-    const icon = node("span", "btn__icon", (buttonIcons.find(([pattern]) => pattern.test(label)) || [null, "•"])[1]);
+    const iconName = /convert|resize|compress|crop/i.test(label) ? "convert"
+      : /calculate/i.test(label) ? "calculate"
+      : /download|export/i.test(label) ? "download"
+      : /copy/i.test(label) ? "copy"
+      : /clear|reset/i.test(label) ? "reset" : "tool";
+    const icon = node("span", "btn__icon");
+    icon.append(iconSvg(iconName));
     icon.setAttribute("aria-hidden", "true");
     button.append(icon, node("span", "", label));
     return button;
