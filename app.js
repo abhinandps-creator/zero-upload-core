@@ -5,7 +5,7 @@
   const root = $("#tool");
   const status = $("#status");
   const result = $("#result");
-  const core = window.ZeroUploadCore;
+  let core = window.ZeroUploadCore;
 
   const node = (tag, className, text) => {
     const element = document.createElement(tag);
@@ -630,11 +630,29 @@
     mode.dispatchEvent(new Event("change"));
   }
 
+  async function loadSharedCore() {
+    if (window.ZeroUploadCore) {
+      core = window.ZeroUploadCore;
+      return core;
+    }
+    await new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "/tool-core.js";
+      script.async = true;
+      script.onload = resolve;
+      script.onerror = () => reject(new Error("The shared tool library could not be loaded. Check your connection and retry."));
+      document.head.append(script);
+    });
+    core = window.ZeroUploadCore;
+    if (!core) throw new Error("The shared tool library loaded without its functions. Please reload the page.");
+    return core;
+  }
+
   async function initialize() {
     if (!root) return;
-    if (!core) return report("The shared tool library did not load. Refresh this page and try again.");
 
     try {
+      await loadSharedCore();
       const response = await fetch("/tools.json", { cache: "no-cache" });
       if (!response.ok) throw new Error("Tool settings could not be loaded.");
       const tools = await response.json();
