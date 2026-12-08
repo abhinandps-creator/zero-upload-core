@@ -212,3 +212,14 @@
 @media (max-width:680px) {
   .tool-card__icon { flex-basis: 42px; width: 42px; height: 42px; font-size: 20px; }
 }
+
+/* Homepage keyboard focus and reduced-motion refinements. */
+.tool-card:focus-visible, .tool-group__more:focus-visible, .home-page nav a:focus-visible,
+.filter-chip:focus-visible, .reset-search:focus-visible, .closing-link:focus-visible {
+  outline: 3px solid #8ea5ff;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tool-card, .filter-chip, .closing-link { transition: none !important; }
+  .tool-card:hover { transform: none; }
+}
