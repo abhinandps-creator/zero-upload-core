@@ -62,8 +62,16 @@
     return result;
   };
   const button = (text, secondary) => {
-    const result = element("button", secondary ? "btn secondary" : "btn", text);
+    const result = element("button", secondary ? "btn secondary" : "btn");
     result.type = "button";
+    const iconMap = [
+      [/calculate/i, "∑"], [/copy/i, "▣"], [/download|export/i, "↓"],
+      [/reset|clear/i, "↺"], [/example|sample/i, "◇"],
+      [/generate|create|run|test|decode|encode|format|compare|hash|check/i, "✦"]
+    ];
+    const icon = element("span", "btn__icon", (iconMap.find(([pattern]) => pattern.test(text)) || [null, "•"])[1]);
+    icon.setAttribute("aria-hidden", "true");
+    result.append(icon, element("span", "", text));
     return result;
   };
   const field = (labelText, id, type, value) => {
