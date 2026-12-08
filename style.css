@@ -21,3 +21,19 @@ nav a:hover { background: #f0f3ff; color: #315ce8; text-decoration: none; }
   outline: 3px solid #a8b9ff;
   outline-offset: 2px;
 }
+
+
+/* Consistent, accessible navigation across desktop and mobile. */
+.top .wrap { gap:18px; }
+.top nav { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px; min-width:0; }
+.top nav a { display:inline-flex; align-items:center; padding:9px 11px; font-size:13px; font-weight:600; white-space:nowrap; }
+.footer .links a { color:#536176; text-decoration:none; }
+.footer .links a:hover { color:#315ce8; text-decoration:underline; }
+@media (max-width:780px) {
+ .top .wrap { align-items:flex-start; flex-direction:column; gap:4px; padding-top:12px; padding-bottom:10px; }
+ .top nav { width:100%; justify-content:flex-start; flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; padding:2px 0 5px; scrollbar-width:thin; }
+ .top nav a { flex:0 0 auto; font-size:12px; padding:8px 9px; }
+ .foot { gap:16px; }
+ .footer .links { gap:10px 14px; }
+}
+@media (max-width:420px) { .top nav a { font-size:11px; padding:7px 8px; } }
