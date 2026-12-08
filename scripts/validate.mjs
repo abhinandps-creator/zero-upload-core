@@ -38,7 +38,7 @@ for (const slug of slugs) if (!sitemap.includes("https://zeroupload.online/" + s
 if (!sitemap.includes("https://zeroupload.online/")) fail.push("Sitemap missing homepage");
 if (!read("robots.txt").includes("https://zeroupload.online/sitemap.xml")) fail.push("robots.txt missing sitemap URL");
 if (!read("index.html").includes("/home.js")) fail.push("Homepage missing home.js");
-if (!read("app.js").includes("tool.kind==='unit'")) fail.push("Unit converter dispatcher missing");
+if (!/tool\.kind\s*===?\s*["']unit["']/.test(read("app.js"))) fail.push("Unit converter dispatcher missing");
 if (fail.length) {
   console.error("ZeroUpload validation failed:");
   fail.forEach(x => console.error(" - " + x));
