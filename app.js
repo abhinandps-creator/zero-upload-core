@@ -742,6 +742,104 @@
     mode.dispatchEvent(new Event("change"));
   }
 
+
+  function imageEditTool(tool) {
+    const label=node("label","drop-zone");
+    label.append(node("strong","","Choose an image (PNG, JPG or WEBP)"));
+    const file=document.createElement("input");file.type="file";file.accept="image/*";label.append(file);root.append(label);
+    const note=node("p","muted","Image editing runs locally in your browser. Large images may use significant device memory.");root.append(note);
+    let image=null, source=null, rotation=0, flipX=false, flipY=false;
+    file.addEventListener("change",async()=>{image=null;source=file.files&&file.files[0];if(!source)return;try{image=await loadImage(source);note.textContent=source.name+" · "+image.naturalWidth+" × "+image.naturalHeight+" px";report("Image ready.");}catch(e){report(e.message);}});
+    const field=(labelText,id,value)=>{const f=makeField(labelText,id,"number",value);root.append(f.wrapper);return f.input;};
+    if(tool.mode==="crop"){
+      const w=field("Crop width (pixels)","crop-width",""),h=field("Crop height (pixels)","crop-height",""),x=field("Left offset (pixels)","crop-left","0"),y=field("Top offset (pixels)","crop-top","0");
+      const run=makeButton("Crop and download");root.append(run);
+      run.addEventListener("click",async()=>{if(!image)return report("Choose an image first.");const W=Number(w.value),H=Number(h.value),X=Number(x.value),Y=Number(y.value);if(![W,H,X,Y].every(Number.isFinite)||!Number.isInteger(W)||!Number.isInteger(H)||W<1||H<1||X<0||Y<0||X+W>image.naturalWidth||Y+H>image.naturalHeight)return report("Enter integer crop dimensions inside the original image.");const c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(image,X,Y,W,H,0,0,W,H);try{saveBlob(await canvasBlob(c,"image/png"),safeFilename(source.name)+"-crop.png");}catch(e){report(e.message);}});
+    } else if(tool.mode==="rotate"){
+      const status=node("p","muted","Rotation: 0° · horizontal flip off · vertical flip off");root.append(status);
+      const rotate=makeButton("Rotate clockwise"),back=makeButton("Rotate counterclockwise",true),fx=makeButton("Flip horizontal",true),fy=makeButton("Flip vertical",true),save=makeButton("Download edited image");
+      root.append(rotate,back,fx,fy,save);
+      const update=()=>status.textContent="Rotation: "+rotation+"° · horizontal flip "+(flipX?"on":"off")+" · vertical flip "+(flipY?"on":"off");
+      rotate.addEventListener("click",()=>{rotation=(rotation+90)%360;update();});back.addEventListener("click",()=>{rotation=(rotation+270)%360;update();});fx.addEventListener("click",()=>{flipX=!flipX;update();});fy.addEventListener("click",()=>{flipY=!flipY;update();});
+      save.addEventListener("click",async()=>{if(!image)return report("Choose an image first.");const swap=rotation%180!==0,W=swap?image.naturalHeight:image.naturalWidth,H=swap?image.naturalWidth:image.naturalHeight,c=document.createElement("canvas");c.width=W;c.height=H;const ctx=c.getContext("2d");ctx.translate(W/2,H/2);ctx.rotate(rotation*Math.PI/180);ctx.scale(flipX?-1:1,flipY?-1:1);ctx.drawImage(image,-image.naturalWidth/2,-image.naturalHeight/2);try{saveBlob(await canvasBlob(c,"image/png"),safeFilename(source.name)+"-edited.png");}catch(e){report(e.message);}});
+    } else {
+      const text=makeField("Watermark text","watermark-text","© ZeroUpload"),size=field("Font size (pixels)","watermark-size","36"),opacity=field("Opacity percent","watermark-opacity","45");
+      root.append(text.wrapper);
+      const position=document.createElement("select");[["center","Center"],["bottom-right","Bottom right"],["bottom-left","Bottom left"],["top-right","Top right"],["top-left","Top left"]].forEach(([v,l])=>{const o=node("option","",l);o.value=v;position.append(o);});const pf=node("div","field");pf.append(node("label","","Position"),position);root.append(pf);
+      const run=makeButton("Apply watermark and download");root.append(run);
+      run.addEventListener("click",async()=>{if(!image)return report("Choose an image first.");const s=Number(size.value),o=Number(opacity.value);if(!text.input.value.trim()||s<8||s>300||o<0||o>100)return report("Enter watermark text, font size 8–300 and opacity 0–100.");const c=document.createElement("canvas");c.width=image.naturalWidth;c.height=image.naturalHeight;const ctx=c.getContext("2d");ctx.drawImage(image,0,0);ctx.font="bold "+s+"px system-ui";ctx.textBaseline="middle";const pad=s,tw=ctx.measureText(text.input.value).width;let X=pad,Y=pad+s/2;if(position.value.includes("right"))X=c.width-pad-tw;if(position.value.includes("bottom"))Y=c.height-pad-s/2;if(position.value==="center"){X=(c.width-tw)/2;Y=c.height/2;}ctx.globalAlpha=o/100;ctx.fillStyle="#fff";ctx.shadowColor="#000";ctx.shadowBlur=3;ctx.fillText(text.input.value,X,Y);try{saveBlob(await canvasBlob(c,"image/png"),safeFilename(source.name)+"-watermarked.png");}catch(e){report(e.message);}});
+    }
+  }
+
+  function imageBase64Tool(){
+    const f=node("div","field"),l=node("label","","Choose image"),input=document.createElement("input");input.type="file";input.accept="image/*";f.append(l,input);root.append(f);
+    const output=makeField("Base64 data URL","data-url","textarea","","Output appears after choosing an image.");output.input.readOnly=true;root.append(output.wrapper);let value="";
+    input.addEventListener("change",()=>{const file=input.files&&input.files[0];value="";output.input.value="";if(!file)return;if(file.size>5*1024*1024)return report("Choose an image under 5 MB.");const reader=new FileReader();reader.onload=()=>{value=String(reader.result||"");output.input.value=value;report("Image data URL created locally.");};reader.onerror=()=>report("Could not read this image.");reader.readAsDataURL(file);});
+    const copy=makeButton("Copy data URL",true),download=makeButton("Download text");root.append(copy,download);
+    copy.addEventListener("click",async()=>{if(!value)return report("Choose an image first.");try{await navigator.clipboard.writeText(value);report("Copied data URL.");}catch{report("Select the output and copy it manually.");}});
+    download.addEventListener("click",()=>{if(!value)return report("Choose an image first.");saveBlob(new Blob([value],{type:"text/plain;charset=utf-8"}),"image-data-url.txt");});
+  }
+
+  function textUtilityTool(tool){
+    const mode=tool.mode,input=makeField("Input","utility-input","textarea",mode==="jsonvalidate"?'{"name":"ZeroUpload","active":true}':mode==="yaml"?"name: ZeroUpload\nactive: true\ntools:\n  - image\n  - text":"");
+    input.input.spellcheck=false;input.input.classList.add("code-input");root.append(input.wrapper);
+    const output=makeField("Output","utility-output","textarea","","Result appears here.");output.input.readOnly=true;output.input.classList.add("output-input","code-input");root.append(output.wrapper);
+    let modeSelect=null,flag=null;
+    if(mode==="case"){modeSelect=document.createElement("select");[["upper","UPPERCASE"],["lower","lowercase"],["title","Title Case"],["sentence","Sentence case"]].forEach(([v,l])=>{const o=node("option","",l);o.value=v;modeSelect.append(o);});const w=node("div","field");w.append(node("label","","Case style"),modeSelect);root.append(w);}
+    if(mode==="dedupe"){flag=document.createElement("input");flag.type="checkbox";const l=node("label","","Ignore case");l.prepend(flag);root.append(l);}
+    const run=makeButton("Run tool"),copy=makeButton("Copy output",true),download=makeButton("Download output",true);root.append(run,copy,download);let result="";
+    run.addEventListener("click",()=>{const s=input.input.value;try{let out="";
+      if(mode==="count"){const words=(s.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)||[]).length;out="Words: "+words+"\nCharacters: "+s.length+"\nCharacters (no spaces): "+s.replace(/\s/g,"").length+"\nParagraphs: "+(s.trim()?s.trim().split(/\n\s*\n/).length:0)+"\nEstimated reading time: "+Math.max(1,Math.ceil(words/200))+" min";}
+      if(mode==="case"){out=s;if(modeSelect.value==="upper")out=s.toUpperCase();if(modeSelect.value==="lower")out=s.toLowerCase();if(modeSelect.value==="title")out=s.toLowerCase().replace(/\b\p{L}/gu,c=>c.toUpperCase());if(modeSelect.value==="sentence")out=s.toLowerCase().replace(/(^\s*\p{L}|[.!?]\s+\p{L})/gu,c=>c.toUpperCase());}
+      if(mode==="dedupe"){const seen=new Set();out=s.split(/\r?\n/).filter(line=>{const key=flag.checked?line.toLowerCase():line;if(seen.has(key))return false;seen.add(key);return true;}).join("\n");}
+      if(mode==="sort"){out=s.split(/\r?\n/).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:"base"})).join("\n");}
+      if(mode==="frequency"){const counts=new Map();for(const ch of s)counts.set(ch,(counts.get(ch)||0)+1);out=["Character,Count",...Array.from(counts).sort((a,b)=>b[1]-a[1]).map(([ch,n])=>JSON.stringify(ch)+","+n)].join("\n");}
+      if(mode==="jsonvalidate"){out=JSON.stringify(JSON.parse(s),null,2);}
+      if(mode==="htmlmin"){out=s.replace(/<!--[\s\S]*?-->/g,"").replace(/>\s+</g,"><").replace(/[ \t]{2,}/g," ").trim();}
+      if(mode==="markdown"){const esc=x=>x.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");out=s.split(/\r?\n/).map(line=>{const h=line.match(/^(#{1,6})\s+(.+)$/);return h?"<h"+h[1].length+">"+esc(h[2])+"</h"+h[1].length+">":line.trim()?"<p>"+esc(line)+"</p>":"";}).filter(Boolean).join("\n");}
+      if(mode==="xml"){const doc=new DOMParser().parseFromString(s,"application/xml");const err=doc.querySelector("parsererror");if(err)throw new Error("Invalid XML: "+err.textContent.slice(0,250));out=new XMLSerializer().serializeToString(doc).replace(/></g,">\n<");}
+      if(mode==="yaml"){const obj={};let current=obj;for(const line of s.split(/\r?\n/)){if(!line.trim())continue;const m=line.match(/^(\s*)([^:#][^:]*):(?:\s*(.*))?$/);if(m){const value=(m[3]||"").trim();current[m[2].trim()]=value==="true"?true:value==="false"?false:value===""?{}:/^-?\d+(?:\.\d+)?$/.test(value)?Number(value):value.replace(/^['"]|['"]$/g,"");}}out=JSON.stringify(obj,null,2);}
+      result=out;output.input.value=out;report("Done. Check the result before using it.");
+    }catch(e){result="";output.input.value="";report(e.message||"Invalid input.");}});
+    copy.addEventListener("click",async()=>{if(!result)return report("Run the tool first.");try{await navigator.clipboard.writeText(result);report("Copied output.");}catch{report("Select the output and copy manually.");}});
+    download.addEventListener("click",()=>{if(!result)return report("Run the tool first.");saveBlob(new Blob([result],{type:"text/plain;charset=utf-8"}),"zeroupload-output."+ (tool.extension||"txt"));});
+    if(mode==="count")input.input.addEventListener("input",()=>run.click());
+  }
+
+  function mathUtilityTool(tool){
+    const mode=tool.mode;const add=(label,id,value,type)=>{const f=makeField(label,id,type||"number",value);root.append(f.wrapper);if(type!=="date")f.input.step="any";return f.input;};
+    let a,b,c; 
+    if(mode==="change"){a=add("Original value","a","100");b=add("New value","b","125");}
+    if(mode==="average"||mode==="gpa")a=add(mode==="gpa"?"Grade points,credits per course (one per line)":"Numbers separated by comma or line break","a",mode==="gpa"?"4.0,3\n3.7,3\n3.3,4":"10,20,20,30","textarea");
+    if(mode==="loan"){a=add("Maximum monthly payment","a","500");b=add("Annual interest rate (%)","b","8");c=add("Tenure in years","c","5");}
+    if(mode==="fuel"){a=add("Distance (km)","a","250");b=add("Mileage (km per litre)","b","15");c=add("Fuel price per litre","c","105");}
+    if(mode==="agedays"){a=add("Date of birth","a","2000-01-01","date");b=add("Calculate on","b",new Date().toISOString().slice(0,10),"date");}
+    if(mode==="dateadd"){a=add("Start date","a",new Date().toISOString().slice(0,10),"date");b=add("Number of days to add (negative to subtract)","b","30");}
+    if(["temperature","speed","volume","length","weight"].includes(mode)){a=add("Value","a","1");b=add("Input unit","b",({"temperature":"Celsius","speed":"km/h","volume":"litres","length":"metres","weight":"kilograms"})[mode],"select");const choices={temperature:["Celsius","Fahrenheit","Kelvin"],speed:["km/h","mph","m/s"],volume:["litres","millilitres","US gallons","US cups"],length:["metres","kilometres","centimetres","inches","feet","miles"],weight:["kilograms","grams","pounds","ounces"]}[mode];choices.forEach(v=>{const o=node("option","",v);o.value=v;b.append(o);});}
+    if(mode==="datasize"){a=add("Value","a","1");b=add("Input unit","b","MB","select");c=add("Output unit","c","GB","select");["B","KB","MB","GB","TB","KiB","MiB","GiB","TiB"].forEach(v=>{const o=node("option","",v);o.value=v;b.append(o.cloneNode(true));c.append(o);});}
+    root.append(node("p","hint","All calculations happen locally. Use the same currency and units where applicable."));
+    const output=node("output","conversion-value","Your result appears here.");output.setAttribute("aria-live","polite");const box=node("div","result");box.append(output);root.append(box);
+    const run=makeButton("Calculate result"),copy=makeButton("Copy result",true);root.append(run,copy);let result="";
+    const n=(field,label)=>{const v=Number(field.value);if(field.value.trim()===""||!Number.isFinite(v))throw new Error("Enter a valid "+label+".");return v;};
+    run.addEventListener("click",()=>{try{let lines=[];const fmt=x=>Number(x.toFixed(8)).toLocaleString(undefined,{maximumFractionDigits:8});
+      if(mode==="change"){const x=n(a,"original value"),y=n(b,"new value");if(x===0)throw new Error("Original value cannot be zero.");lines=["Absolute change: "+fmt(y-x),"Percentage change: "+fmt((y-x)/Math.abs(x)*100)+"%"];}
+      if(mode==="average"){const xs=a.value.split(/[\s,]+/).filter(Boolean).map(Number);if(!xs.length||xs.some(x=>!Number.isFinite(x)))throw new Error("Enter a valid list of numbers.");const sorted=xs.slice().sort((x,y)=>x-y),mid=Math.floor(xs.length/2);lines=["Count: "+xs.length,"Mean: "+fmt(xs.reduce((x,y)=>x+y,0)/xs.length),"Median: "+fmt(xs.length%2?sorted[mid]:(sorted[mid-1]+sorted[mid])/2),"Minimum: "+fmt(sorted[0]),"Maximum: "+fmt(sorted.at(-1)),"Range: "+fmt(sorted.at(-1)-sorted[0])];}
+      if(mode==="gpa"){const rows=a.value.split(/\r?\n/).filter(Boolean).map(x=>x.split(/[,\t ]+/).map(Number));if(!rows.length||rows.some(x=>x.length!==2||x.some(v=>!Number.isFinite(v)||v<0)))throw new Error("Enter grade points,credits on each line.");const credits=rows.reduce((s,x)=>s+x[1],0);if(!credits)throw new Error("Credits must be above zero.");lines=["Weighted GPA: "+fmt(rows.reduce((s,x)=>s+x[0]*x[1],0)/credits),"Total credits: "+fmt(credits)];}
+      if(mode==="loan"){const p=n(a,"monthly payment"),annual=n(b,"rate"),years=n(c,"tenure");if(p<=0||annual<0||years<=0)throw new Error("Payment and tenure must be positive; rate cannot be negative.");const months=years*12,r=annual/1200,pv=r===0?p*months:p*(1-Math.pow(1+r,-months))/r;lines=["Estimated loan principal: "+fmt(pv),"Total payments: "+fmt(p*months),"Estimated interest: "+fmt(p*months-pv)];}
+      if(mode==="fuel"){const d=n(a,"distance"),m=n(b,"mileage"),p=n(c,"fuel price");if(d<0||m<=0||p<0)throw new Error("Distance and price must be non-negative and mileage positive.");lines=["Fuel required: "+fmt(d/m)+" litres","Estimated trip cost: "+fmt(d/m*p)];}
+      if(mode==="agedays"){const d=(Date.parse(b.value+"T00:00:00Z")-Date.parse(a.value+"T00:00:00Z"))/86400000;if(!Number.isFinite(d)||d<0)throw new Error("Choose valid dates in chronological order.");lines=["Elapsed age: "+d+" days","Approximate weeks: "+fmt(d/7)];}
+      if(mode==="dateadd"){const d=new Date(a.value+"T00:00:00Z");if(Number.isNaN(d.getTime()))throw new Error("Choose a valid date.");d.setUTCDate(d.getUTCDate()+n(b,"number of days"));lines=["Result date: "+d.toISOString().slice(0,10)];}
+      if(mode==="datasize"){const u={B:1,KB:1e3,MB:1e6,GB:1e9,TB:1e12,KiB:1024,MiB:1048576,GiB:1073741824,TiB:1099511627776},bytes=n(a,"size")*u[b.value];if(bytes<0)throw new Error("Size cannot be negative.");lines=["Converted value: "+fmt(bytes/u[c.value])+" "+c.value,"Bytes: "+fmt(bytes)];}
+      if(mode==="temperature"){let v=n(a,"temperature"),cel=b.value==="Fahrenheit"?(v-32)*5/9:b.value==="Kelvin"?v-273.15:v;if(cel< -273.15)throw new Error("Temperature cannot be below absolute zero.");lines=["Celsius: "+fmt(cel)+" °C","Fahrenheit: "+fmt(cel*9/5+32)+" °F","Kelvin: "+fmt(cel+273.15)+" K"];}
+      if(mode==="speed"){const v=n(a,"speed");if(v<0)throw new Error("Speed cannot be negative.");const ms=v*({"km/h":1/3.6,"mph":.44704,"m/s":1}[b.value]);lines=["km/h: "+fmt(ms*3.6),"mph: "+fmt(ms/.44704),"m/s: "+fmt(ms)];}
+      if(mode==="volume"){const v=n(a,"volume");if(v<0)throw new Error("Volume cannot be negative.");const ml=v*({"litres":1000,"millilitres":1,"US gallons":3785.411784,"US cups":236.5882365}[b.value]);lines=["Litres: "+fmt(ml/1000),"Millilitres: "+fmt(ml),"US gallons: "+fmt(ml/3785.411784),"US cups: "+fmt(ml/236.5882365)];}
+      if(mode==="length"){const v=n(a,"length");if(v<0)throw new Error("Length cannot be negative.");const m=v*({"metres":1,"kilometres":1000,"centimetres":.01,"inches":.0254,"feet":.3048,"miles":1609.344}[b.value]);lines=["Metres: "+fmt(m),"Kilometres: "+fmt(m/1000),"Centimetres: "+fmt(m*100),"Inches: "+fmt(m/.0254),"Feet: "+fmt(m/.3048),"Miles: "+fmt(m/1609.344)];}
+      if(mode==="weight"){const v=n(a,"mass");if(v<0)throw new Error("Mass cannot be negative.");const kg=v*({"kilograms":1,"grams":.001,"pounds":.45359237,"ounces":.028349523125}[b.value]);lines=["Kilograms: "+fmt(kg),"Grams: "+fmt(kg*1000),"Pounds: "+fmt(kg/.45359237),"Ounces: "+fmt(kg/.028349523125)];}
+      result=lines.join("\n");output.textContent=result;report("Calculation complete. Check important results independently.");
+    }catch(e){result="";output.textContent="";report(e.message);}});
+    copy.addEventListener("click",async()=>{if(!result)return report("Calculate a result first.");try{await navigator.clipboard.writeText(result);report("Copied result.");}catch{report("Select output and copy manually.");}});
+  }
+
   async function loadSharedCore() {
     if (window.ZeroUploadCore) {
       core = window.ZeroUploadCore;
@@ -772,6 +870,10 @@
       if (!tool) return report("This tool is not configured. Return to the directory to choose another tool.");
 
       if (["image", "heic", "ico", "compress", "passport"].includes(tool.kind)) await imageTool(tool);
+      else if (tool.kind === "imageedit") imageEditTool(tool);
+      else if (tool.kind === "imagebase64") imageBase64Tool();
+      else if (tool.kind === "textutil") textUtilityTool(tool);
+      else if (tool.kind === "mathutil") mathUtilityTool(tool);
       else if (tool.kind === "unit") unitTool(tool);
       else if (tool.kind === "jsoncsv") jsonCsvTool(tool);
       else if (tool.kind === "text") textTool(tool);
