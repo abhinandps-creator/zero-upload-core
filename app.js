@@ -190,48 +190,63 @@
       const requestId = ++previewRequest;
       preview.hidden = true;
       preview.removeAttribute("src");
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      if (previewUrl && previewUrl.startsWith("blob:")) URL.revokeObjectURL(previewUrl);
       previewUrl = null;
 
-      if (typeof createImageBitmap !== "function") {
-        meta.textContent = file.name + " · " + formatBytes(file.size) + " · Preview unavailable in this browser";
-        return;
-      }
-
       try {
-        // Decode only a bounded thumbnail. Never point the preview element at
-        // the original full-resolution upload, which can exhaust mobile memory.
-        const bitmap = await createImageBitmap(file, {
-          resizeWidth: 960,
-          resizeHeight: 960,
-          resizeQuality: "high"
-        });
-        if (requestId !== previewRequest || selectedFile !== file) {
+        let thumbnailUrl = null;
+        if (typeof createImageBitmap === "function") {
+          // Decode a bounded thumbnail to reduce memory pressure on mobile.
+          const bitmap = await createImageBitmap(file, {
+            resizeWidth: 960,
+            resizeHeight: 960,
+            resizeQuality: "high"
+          });
+          if (requestId !== previewRequest || selectedFile !== file) {
+            bitmap.close();
+            return;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = bitmap.width;
+          canvas.height = bitmap.height;
+          const context = canvas.getContext("2d", { alpha: true });
+          if (!context) {
+            bitmap.close();
+            throw new Error("Preview canvas is unavailable.");
+          }
+          context.drawImage(bitmap, 0, 0);
           bitmap.close();
+          const thumbnail = await canvasBlob(canvas, "image/png");
+          if (requestId !== previewRequest || selectedFile !== file) return;
+          thumbnailUrl = URL.createObjectURL(thumbnail);
+        } else {
+          // Compatibility fallback for browsers without createImageBitmap.
+          const dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || ""));
+            reader.onerror = () => reject(new Error("The selected image could not be previewed."));
+            reader.readAsDataURL(file);
+          });
+          if (requestId !== previewRequest || selectedFile !== file) return;
+          thumbnailUrl = dataUrl;
+        }
+
+        if (requestId !== previewRequest || selectedFile !== file) {
+          if (thumbnailUrl && thumbnailUrl.startsWith("blob:")) URL.revokeObjectURL(thumbnailUrl);
           return;
         }
-        const canvas = document.createElement("canvas");
-        canvas.width = bitmap.width;
-        canvas.height = bitmap.height;
-        const context = canvas.getContext("2d", { alpha: true });
-        if (!context) throw new Error("Preview canvas is unavailable.");
-        context.drawImage(bitmap, 0, 0);
-        bitmap.close();
-
-        const thumbnail = await canvasBlob(canvas, "image/png");
-        if (requestId !== previewRequest || selectedFile !== file) return;
-        previewUrl = URL.createObjectURL(thumbnail);
+        previewUrl = thumbnailUrl;
         preview.onload = () => {
-          if (requestId === previewRequest) preview.hidden = false;
+          if (requestId === previewRequest && selectedFile === file) preview.hidden = false;
         };
         preview.onerror = () => {
           preview.hidden = true;
           preview.removeAttribute("src");
-          if (previewUrl) URL.revokeObjectURL(previewUrl);
+          if (previewUrl && previewUrl.startsWith("blob:")) URL.revokeObjectURL(previewUrl);
           previewUrl = null;
-          meta.textContent = file.name + " · " + formatBytes(file.size) + " · Preview unavailable";
+          meta.textContent = file.name + " · " + formatBytes(file.size) + " · Preview unavailable; conversion may still work";
         };
-        preview.src = previewUrl;
+        preview.src = thumbnailUrl;
       } catch {
         if (requestId !== previewRequest || selectedFile !== file) return;
         preview.hidden = true;
@@ -248,8 +263,10 @@
         input.value = "";
         meta.textContent = "File is too large: " + formatBytes(file.size);
         preview.hidden = true;
+        preview.onload = null;
+        preview.onerror = null;
         preview.removeAttribute("src");
-        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        if (previewUrl && previewUrl.startsWith("blob:")) URL.revokeObjectURL(previewUrl);
         previewUrl = null;
         clearResult();
         report("Choose an image smaller than 40 MB to protect device memory.");
@@ -269,6 +286,12 @@
         return;
       }
       selectedFile = file;
+      // Keep the actual file input in sync when DataTransfer is supported.
+      try {
+        const transfer = new DataTransfer();
+        transfer.items.add(file);
+        input.files = transfer.files;
+      } catch { /* selectedFile remains authoritative for drop-only browsers */ }
       clearResult();
       meta.textContent = file.name + " · " + formatBytes(file.size) + " · " + (file.type || "unknown format");
       if ((file.type || "").startsWith("image/") && !/\.hei[cf]$/i.test(file.name)) {
