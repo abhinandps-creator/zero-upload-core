@@ -60,9 +60,9 @@
     const wrapper = node("div", "field");
     const label = node("label", "", labelText);
     label.htmlFor = id;
-    const input = document.createElement(type === "textarea" ? "textarea" : "input");
+    const input = document.createElement(type === "textarea" ? "textarea" : type === "select" ? "select" : "input");
     input.id = id;
-    if (type !== "textarea") input.type = type || "text";
+    if (type !== "textarea" && type !== "select") input.type = type || "text";
     if (value !== undefined) input.value = value;
     wrapper.append(label, input);
     if (hint) wrapper.append(node("p", "hint", hint));
@@ -827,7 +827,7 @@
   }
 
   function mathUtilityTool(tool){
-    const mode=tool.mode;const add=(label,id,value,type)=>{const f=makeField(label,id,type||"number",value);root.append(f.wrapper);if(type!=="date")f.input.step="any";return f.input;};
+    const mode=tool.mode;const add=(label,id,value,type)=>{const f=makeField(label,id,type||"number",value);root.append(f.wrapper);if(type!=="date"&&type!=="select")f.input.step="any";return f.input;};
     let a,b,c; 
     if(mode==="change"){a=add("Original value","a","100");b=add("New value","b","125");}
     if(mode==="average"||mode==="gpa")a=add(mode==="gpa"?"Grade points,credits per course (one per line)":"Numbers separated by comma or line break","a",mode==="gpa"?"4.0,3\n3.7,3\n3.3,4":"10,20,20,30","textarea");
@@ -835,8 +835,8 @@
     if(mode==="fuel"){a=add("Distance (km)","a","250");b=add("Mileage (km per litre)","b","15");c=add("Fuel price per litre","c","105");}
     if(mode==="agedays"){a=add("Date of birth","a","2000-01-01","date");b=add("Calculate on","b",new Date().toISOString().slice(0,10),"date");}
     if(mode==="dateadd"){a=add("Start date","a",new Date().toISOString().slice(0,10),"date");b=add("Number of days to add (negative to subtract)","b","30");}
-    if(["temperature","speed","volume","length","weight"].includes(mode)){a=add("Value","a","1");b=add("Input unit","b",({"temperature":"Celsius","speed":"km/h","volume":"litres","length":"metres","weight":"kilograms"})[mode],"select");const choices={temperature:["Celsius","Fahrenheit","Kelvin"],speed:["km/h","mph","m/s"],volume:["litres","millilitres","US gallons","US cups"],length:["metres","kilometres","centimetres","inches","feet","miles"],weight:["kilograms","grams","pounds","ounces"]}[mode];choices.forEach(v=>{const o=node("option","",v);o.value=v;b.append(o);});}
-    if(mode==="datasize"){a=add("Value","a","1");b=add("Input unit","b","MB","select");c=add("Output unit","c","GB","select");["B","KB","MB","GB","TB","KiB","MiB","GiB","TiB"].forEach(v=>{const o=node("option","",v);o.value=v;b.append(o.cloneNode(true));c.append(o);});}
+    if(["temperature","speed","volume","length","weight"].includes(mode)){a=add("Value","a","1");b=add("Input unit","b",({"temperature":"Celsius","speed":"km/h","volume":"litres","length":"metres","weight":"kilograms"})[mode],"select");const choices={temperature:["Celsius","Fahrenheit","Kelvin"],speed:["km/h","mph","m/s"],volume:["litres","millilitres","US gallons","US cups"],length:["metres","kilometres","centimetres","inches","feet","miles"],weight:["kilograms","grams","pounds","ounces"]}[mode];choices.forEach(v=>{const o=node("option","",v);o.value=v;b.append(o);});b.value=({"temperature":"Celsius","speed":"km/h","volume":"litres","length":"metres","weight":"kilograms"})[mode];}
+    if(mode==="datasize"){a=add("Value","a","1");b=add("Input unit","b","MB","select");c=add("Output unit","c","GB","select");["B","KB","MB","GB","TB","KiB","MiB","GiB","TiB"].forEach(v=>{const o=node("option","",v);o.value=v;b.append(o.cloneNode(true));c.append(o);});b.value="MB";c.value="GB";}
     root.append(node("p","hint","All calculations happen locally. Use the same currency and units where applicable."));
     const output=node("output","conversion-value","Your result appears here.");output.setAttribute("aria-live","polite");const box=node("div","result");box.append(output);root.append(box);
     const run=makeButton("Calculate result"),copy=makeButton("Copy result",true);root.append(run,copy);let result="";
