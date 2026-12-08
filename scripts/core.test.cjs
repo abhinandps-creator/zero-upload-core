@@ -128,3 +128,32 @@ test("all tool action builders include accessible icon labels", () => {
     assert.match(source, /aria-hidden/);
   }
 });
+test("all advertised calculator actions have implementations", () => {
+  const fs = require("node:fs");
+  const source = fs.readFileSync(require.resolve("../tool-core.js"), "utf8");
+  const ui = fs.readFileSync(require.resolve("../calculators.js"), "utf8");
+  const actions = ["percent","discount","gst","emi","simple","compound","age","date","bmi","cagr","margin","tip"];
+  for (const action of actions) {
+    assert.ok(ui.includes(action + ":"), "calculator UI missing " + action);
+    assert.ok(source.includes('action === "' + action + '"'), "calculator logic missing " + action);
+  }
+});
+
+test("all developer actions have a real dispatcher branch", () => {
+  const fs = require("node:fs");
+  const source = fs.readFileSync(require.resolve("../developer-tools.js"), "utf8");
+  const actions = ["json","base64","url","jwt","uuid","hash","password","regex","color","html","timestamp","lorem","slug","diff","csv"];
+  for (const action of actions) assert.ok(source.includes('case "' + action + '"'), "developer action missing " + action);
+});
+
+test("toolkit pages bootstrap the local engine without server action registries", () => {
+  const fs = require("node:fs");
+  const developer = fs.readFileSync(require.resolve("../developer-tools.js"), "utf8");
+  const calculators = fs.readFileSync(require.resolve("../calculators.js"), "utf8");
+  for (const source of [developer, calculators]) {
+    assert.ok(source.includes('script.src = "/tool-core.js"'));
+    assert.ok(source.includes("window.ZeroUploadCore"));
+  }
+  assert.ok(!developer.includes("registry.filter(item => item.developerAction"));
+  assert.ok(!calculators.includes('registry.filter(item => item.kind === "calculator")'));
+});
