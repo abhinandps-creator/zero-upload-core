@@ -96,8 +96,16 @@ test("file picker MIME and extension matching accepts allowed formats only", () 
 test("service worker revalidates app code and navigations after releases", () => {
   const fs = require("node:fs");
   const worker = fs.readFileSync(require.resolve("../sw.js"), "utf8");
-  assert.match(worker, /zeroupload-shell-v3/);
+  assert.match(worker, /zeroupload-shell-v4/);
   assert.match(worker, /isAppCode/);
   assert.match(worker, /fetch\(request\)\.then/);
   assert.match(worker, /caches\.match\(request\)/);
+});
+
+test("tool pages load the shared engine before fetching tool configuration", () => {
+  const fs = require("node:fs");
+  const source = fs.readFileSync(require.resolve("../app.js"), "utf8");
+  assert.match(source, /async function loadSharedCore\\(\\)/);
+  assert.match(source, /script\\.src = "\/tool-core\\.js"/);
+  assert.match(source, /await loadSharedCore\\(\\)/);
 });
