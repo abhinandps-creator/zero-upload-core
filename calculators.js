@@ -3,8 +3,27 @@
 (async () => {
   const root = document.getElementById("tool");
   const status = document.getElementById("status");
-  const core = window.ZeroUploadCore;
-  if (!root || !core) return;
+  if (!root) return;
+  let core = window.ZeroUploadCore;
+  if (!core) {
+    try {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "/tool-core.js";
+        script.onload = resolve;
+        script.onerror = () => reject(new Error("The local calculation engine could not be loaded."));
+        document.head.append(script);
+      });
+      core = window.ZeroUploadCore;
+    } catch (error) {
+      if (status) status.textContent = error.message;
+      return;
+    }
+  }
+  if (!core) {
+    if (status) status.textContent = "The local calculation engine is unavailable. Refresh this page and try again.";
+    return;
+  }
 
   const labels = {
     percent: "Percentage calculator",
@@ -124,14 +143,10 @@
     return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
   };
 
-  const response = await fetch("/tools.json", { cache: "no-cache" });
-  if (!response.ok) return setStatus("Calculator settings could not be loaded. Refresh this page and try again.");
-  const registry = await response.json();
-  const actions = registry.filter(item => item.kind === "calculator").sort((left, right) => labels[left.action].localeCompare(labels[right.action]));
+  // The calculator registry is derived from the implemented action definitions.
+  // It remains available offline and cannot silently omit calculator actions.
+  const actions = Object.keys(labels).map(action => ({ action }));
   const byAction = new Map(actions.map(item => [item.action, item]));
-  if (actions.length !== 12 || Object.keys(labels).some(action => !byAction.has(action))) {
-    return setStatus("The calculator directory is incomplete. Please contact support.");
-  }
 
   const requested = document.body.dataset.calculatorAction || new URLSearchParams(location.search).get("calculator") || "percent";
   const dedicated = Boolean(document.body.dataset.calculatorAction);
