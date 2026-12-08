@@ -223,3 +223,23 @@
   .tool-card, .filter-chip, .closing-link { transition: none !important; }
   .tool-card:hover { transform: none; }
 }
+
+
+/* Calculator directory: distinct, crisp line icons inside the existing soft tiles. */
+.tool-card__icon--svg { color: #3154d3; }
+.tool-card__icon--svg svg {
+  display: block;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 auto;
+  overflow: visible;
+}
+.tool-card--hub .tool-card__icon--svg {
+  background: linear-gradient(145deg, #eaf8f1, #d9f1e5);
+  color: #3154d3;
+}
+.tool-card__icon--svg svg path,
+.tool-card__icon--svg svg circle,
+.tool-card__icon--svg svg rect {
+  vector-effect: non-scaling-stroke;
+}
