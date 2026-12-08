@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "zeroupload-shell-v2";
+const CACHE_NAME = "zeroupload-shell-v3";
 const CORE_ASSETS = [
   "/", "/index.html", "/style.css", "/home.css", "/tool-ui.css", "/home.js",
   "/tool-core.js", "/tools.json", "/manifest.webmanifest", "/favicon.svg",
@@ -26,6 +26,22 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  // HTML and application code must revalidate so a deployment cannot leave
+  // visitors running stale JavaScript from an older broken release.
+  const isAppCode = /\\.(?:js|json|css)$/.test(url.pathname) ||
+    request.mode === "navigate" || url.pathname.endsWith("/");
+
+  if (isAppCode) {
+    event.respondWith(fetch(request).then(response => {
+      if (response.ok && response.type === "basic") {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+      }
+      return response;
+    }).catch(() => caches.match(request).then(cached => cached || caches.match("/404.html"))));
+    return;
+  }
 
   event.respondWith(caches.match(request).then(cached => {
     if (cached) return cached;
