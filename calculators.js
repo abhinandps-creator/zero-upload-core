@@ -116,16 +116,38 @@
     if (text !== undefined) result.textContent = text;
     return result;
   };
+  const iconSvg = name => {
+    const paths = {
+      calculate: '<rect x="4" y="3" width="16" height="18" rx="2"/><rect x="8" y="7" width="8" height="3" rx="1"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>',
+      copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+      download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
+      reset: '<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/>',
+      tool: '<path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-2-5.8L4 11l6-2.2L12 3Z"/><path d="m19 14 1.1 2.1L22 17l-1.9 1L19 20l-1-2-2-1 2-1 1-2Z"/>',
+      birthday: '<rect x="3" y="10" width="18" height="11" rx="2"/><path d="M7 10V7m5 3V4m5 6V7M3 15h18"/><path d="M7 4h.01M17 4h.01"/>',
+      calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+      hourglass: '<path d="M6 2h12M6 22h12M7 2c0 5 5 6 5 10s-5 5-5 10m10-20c0 5-5 6-5 10s5 5 5 10"/>',
+      party: '<path d="m5 3 14 14M5 3l-2 8 8-2M14 14l-3 7 7-3"/><path d="m19 3 .5 2.5L22 6l-2.5.5L19 9l-.5-2.5L16 6l2.5-.5L19 3Z"/>'
+    };
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", "18");
+    svg.setAttribute("height", "18");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.8");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML = paths[name] || paths.tool;
+    return svg;
+  };
+
   const button = (text, secondary) => {
     const result = element("button", secondary ? "btn secondary" : "btn");
     result.type = "button";
-    const iconMap = [
-      [/calculate/i, "∑"], [/copy/i, "⧉"], [/download|export/i, "↓"],
-      [/reset|clear/i, "↺"], [/example|sample/i, "◇"],
-      [/generate|create|run|test|decode|encode|format|compare|hash|check/i, "✦"]
-    ];
-    const icon = element("span", "btn__icon", (iconMap.find(([pattern]) => pattern.test(text)) || [null, "•"])[1]);
-    icon.setAttribute("aria-hidden", "true");
+    const iconName = /calculate/i.test(text) ? "calculate" : /copy/i.test(text) ? "copy" : /download|export/i.test(text) ? "download" : /reset|clear/i.test(text) ? "reset" : "tool";
+    const icon = element("span", "btn__icon");
+    icon.append(iconSvg(iconName));
     result.append(icon, element("span", "", text));
     return result;
   };
@@ -233,8 +255,9 @@
       lines.forEach((line, index) => {
         const row = element("div", "calculator-result__row" + (currentAction === "age" ? " calculator-result__row--age" : ""));
         if (currentAction === "age") {
-          const marks = { "Age": "🎂", "Total months": "🗓️", "Total days": "⏳", "Next birthday": "🎉" };
-          const mark = element("span", "calculator-result__icon", marks[line.label] || "✓");
+          const marks = { "Age": "birthday", "Total months": "calendar", "Total days": "hourglass", "Next birthday": "party" };
+          const mark = element("span", "calculator-result__icon");
+          mark.append(iconSvg(marks[line.label] || "tool"));
           mark.setAttribute("aria-hidden", "true");
           row.append(mark);
         }
