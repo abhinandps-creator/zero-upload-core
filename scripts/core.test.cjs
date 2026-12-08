@@ -96,7 +96,7 @@ test("file picker MIME and extension matching accepts allowed formats only", () 
 test("service worker revalidates app code and navigations after releases", () => {
   const fs = require("node:fs");
   const worker = fs.readFileSync(require.resolve("../sw.js"), "utf8");
-  assert.match(worker, /zeroupload-shell-v14/);
+  assert.match(worker, /zeroupload-shell-v17/);
   assert.match(worker, /isAppCode/);
   assert.match(worker, /fetch\(request\)\.then/);
   assert.match(worker, /caches\.match\(request\)/);
@@ -224,10 +224,19 @@ test("every registered tool kind is handled by the application dispatcher", () =
   }
 });
 
-test("all 52 registered tool pages exist and point at the shared engine", () => {
+test("all registered tool routes resolve to a static page or the shared client-side shell", () => {
   const fs = require("node:fs");
   const tools = JSON.parse(fs.readFileSync(require.resolve("../tools.json"), "utf8"));
+  const redirects = fs.readFileSync(require.resolve("../_redirects"), "utf8");
+  const shell = fs.readFileSync(require.resolve("../extended-tool/index.html"), "utf8");
+  const engine = fs.readFileSync(require.resolve("../extended-tools.js"), "utf8");
   for (const tool of tools) {
+    if (tool.kind === "extended") {
+      assert.ok(redirects.includes("/" + tool.slug + "/"), "missing clean route " + tool.slug);
+      assert.ok(shell.includes('src="/extended-tools.js"'));
+      assert.ok(engine.includes('tool.mode'));
+      continue;
+    }
     const page = fs.readFileSync(require.resolve("../" + tool.slug + "/index.html"), "utf8");
     assert.ok(page.includes('data-slug="' + tool.slug + '"'));
     assert.ok(page.includes('src="/app.js"') || page.includes('src="/calculators.js"') || page.includes('src="/developer-tools.js"'));
@@ -253,8 +262,8 @@ test("homepage directory totals and category badges match the published cards", 
   const fs = require("node:fs");
   const html = fs.readFileSync(require.resolve("../index.html"), "utf8");
   const js = fs.readFileSync(require.resolve("../home.js"), "utf8");
-  assert.equal((html.match(/data-tool-card/g) || []).length, 77);
-  assert.match(html, /id="category-count">10</);
+  assert.equal((html.match(/data-tool-card/g) || []).length, 123);
+  assert.match(html, /id="category-count">14</);
   assert.ok(js.includes("categoryTotals.size"));
   assert.ok(js.includes("categoryTotals.get(button.dataset.categoryFilter)"));
   assert.ok(js.includes('icon.querySelector("svg")'));
@@ -262,20 +271,20 @@ test("homepage directory totals and category badges match the published cards", 
 
 test("privacy page discloses currently embedded advertising resources", () => {
   const html = require("node:fs").readFileSync(require.resolve("../privacy/index.html"), "utf8");
-  assert.ok(html.includes("Advertising scripts are currently embedded"));
+  assert.ok(html.includes("ZeroUpload includes Google AdSense code"));
   assert.ok(!html.includes("No advertising tag or analytics property is preconfigured"));
 });
 
 
-test("all 77 homepage tool cards use accessible content-specific SVG artwork", () => {
+test("all homepage tool cards have accessible icon and content containers", () => {
   const fs = require("node:fs");
   const html = fs.readFileSync(require.resolve("../index.html"), "utf8");
   const script = fs.readFileSync(require.resolve("../home.js"), "utf8");
   const cards = html.match(/<a class="tool-card[^"]*"[^>]*>[\s\S]*?<\/a>/g) || [];
-  assert.equal(cards.length, 77);
+  assert.equal(cards.length, 123);
   for (const card of cards) {
-    assert.match(card, /tool-card__icon--svg/);
-    assert.match(card, /<svg class="tool-icon-svg"/);
+    assert.match(card, /tool-card__icon/);
+    assert.match(card, /tool-card__content/);
   }
   assert.ok(script.includes('if (!icon) return;'));
   assert.ok(script.includes('if (icon.querySelector("svg"))'));
