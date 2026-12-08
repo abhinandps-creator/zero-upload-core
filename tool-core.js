@@ -295,10 +295,35 @@
       if (end.timestamp < start.timestamp) throw new Error("The end date must be on or after the start date.");
       const days = (end.timestamp - start.timestamp) / 86400000;
       if (action === "date") return [{ label: "Difference", value: days + (days === 1 ? " day" : " days") }, { label: "Approximate weeks", value: (days / 7).toFixed(2) + " weeks" }];
-      let years = end.year - start.year, months = end.month - start.month, remainingDays = end.day - start.day;
-      if (remainingDays < 0) { months -= 1; remainingDays += new Date(Date.UTC(end.year, end.month - 1, 0)).getUTCDate(); }
-      if (months < 0) { years -= 1; months += 12; }
-      return [{ label: "Age", value: years + " years, " + months + " months, " + remainingDays + " days" }, { label: "Total days", value: days.toLocaleString("en-US") + " days" }];
+      // Calculate completed calendar years and months using clamped anniversaries.
+      // This handles month ends and leap-day birthdays consistently (Feb 29 -> Feb 28
+      // in non-leap years), without relying on the visitor's local timezone.
+      const monthLength = (year, month) => new Date(Date.UTC(year, month, 0)).getUTCDate();
+      const addMonthsClamped = (date, count) => {
+        const absoluteMonth = date.year * 12 + (date.month - 1) + count;
+        const year = Math.floor(absoluteMonth / 12);
+        const month = absoluteMonth - year * 12 + 1;
+        const day = Math.min(date.day, monthLength(year, month));
+        return { year, month, day, timestamp: Date.UTC(year, month - 1, day) };
+      };
+      let years = end.year - start.year;
+      if (addMonthsClamped(start, years * 12).timestamp > end.timestamp) years -= 1;
+      let cursor = addMonthsClamped(start, years * 12);
+      let months = (end.year - cursor.year) * 12 + end.month - cursor.month;
+      if (addMonthsClamped(cursor, months).timestamp > end.timestamp) months -= 1;
+      cursor = addMonthsClamped(cursor, months);
+      const remainingDays = Math.round((end.timestamp - cursor.timestamp) / 86400000);
+      return [
+        { label: "Age", value: years + " years, " + months + " months, " + remainingDays + " days" },
+        { label: "Total months", value: (years * 12 + months).toLocaleString("en-US") + " months" },
+        { label: "Total days", value: days.toLocaleString("en-US") + " days" },
+        { label: "Next birthday", value: (() => {
+          let next = addMonthsClamped(start, (years + 1) * 12);
+          if (next.timestamp < end.timestamp) next = addMonthsClamped(start, (years + 2) * 12);
+          const until = Math.max(0, Math.round((next.timestamp - end.timestamp) / 86400000));
+          return until + (until === 1 ? " day" : " days");
+        })() }
+      ];
     }
     if (action === "bmi") {
       const weight = n("a", "a weight"), height = n("b", "a height") / 100;
