@@ -265,3 +265,18 @@ test("privacy page discloses currently embedded advertising resources", () => {
   assert.ok(html.includes("Advertising scripts are currently embedded"));
   assert.ok(!html.includes("No advertising tag or analytics property is preconfigured"));
 });
+
+
+test("all 77 homepage tool cards use accessible content-specific SVG artwork", () => {
+  const fs = require("node:fs");
+  const html = fs.readFileSync(require.resolve("../index.html"), "utf8");
+  const script = fs.readFileSync(require.resolve("../home.js"), "utf8");
+  const cards = html.match(/<a class="tool-card[^"]*"[^>]*>[\\s\\S]*?<\\/a>/g) || [];
+  assert.equal(cards.length, 77);
+  for (const card of cards) {
+    assert.match(card, /tool-card__icon--svg/);
+    assert.match(card, /<svg class="tool-icon-svg"/);
+  }
+  assert.ok(script.includes('if (!icon) return;'));
+  assert.ok(script.includes('if (icon.querySelector("svg"))'));
+});
