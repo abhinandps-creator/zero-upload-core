@@ -96,7 +96,7 @@ test("file picker MIME and extension matching accepts allowed formats only", () 
 test("service worker revalidates app code and navigations after releases", () => {
   const fs = require("node:fs");
   const worker = fs.readFileSync(require.resolve("../sw.js"), "utf8");
-  assert.match(worker, /zeroupload-shell-v4/);
+  assert.match(worker, /zeroupload-shell-v5/);
   assert.match(worker, /isAppCode/);
   assert.match(worker, /fetch\(request\)\.then/);
   assert.match(worker, /caches\.match\(request\)/);
@@ -108,4 +108,23 @@ test("tool pages load the shared engine before fetching tool configuration", () 
   assert.ok(source.includes("async function loadSharedCore()"));
   assert.ok(source.includes('script.src = "/tool-core.js"'));
   assert.ok(source.includes("await loadSharedCore()"));
+});
+
+test("image preview uses bounded thumbnail decoding and rejects oversized files", () => {
+  const fs = require("node:fs");
+  const source = fs.readFileSync(require.resolve("../app.js"), "utf8");
+  assert.match(source, /async function renderSafePreview\\(file\\)/);
+  assert.match(source, /resizeWidth: 960/);
+  assert.match(source, /resizeHeight: 960/);
+  assert.match(source, /40 \\* 1024 \\* 1024/);
+  assert.doesNotMatch(source, /preview\\.src = URL\\.createObjectURL\\(file\\)/);
+});
+
+test("all tool action builders include accessible icon labels", () => {
+  const fs = require("node:fs");
+  for (const path of ["app.js", "developer-tools.js", "calculators.js"]) {
+    const source = fs.readFileSync(require.resolve("../" + path), "utf8");
+    assert.match(source, /btn__icon/);
+    assert.match(source, /aria-hidden/);
+  }
 });
