@@ -19,7 +19,7 @@ Browser-based file converters and calculators deployed as Cloudflare Workers Sta
 
 ## Browser-only processing and privacy
 
-The conversion engine runs in the visitor's browser. ZeroUpload has no file-processing API, account system, database or application server. Normal website delivery requests still reach Cloudflare. The HEIC tool currently relies on native browser decoding. If the browser cannot decode a HEIC/HEIF file, the tool explains the limitation rather than fetching a third-party CDN library. Keep the privacy page accurate if analytics, advertising or any other third-party script is added.
+All file conversion, calculations and text/data processing run in the visitor's browser. ZeroUpload has no file-processing API, account system, database or application server, and does not send user files or tool inputs to a processing service. Normal website delivery still requires static hosting and transfers the page, scripts and configuration to the visitor; after caching, supported tools can work offline. A first-time visit cannot have literally zero hosting or network delivery. The HEIC tool relies on native browser decoding; if the browser cannot decode HEIC/HEIF, it reports the limitation instead of uploading the file or fetching a third-party decoder. Keep the privacy page accurate if analytics, advertising or any other third-party script is added.
 
 Some operations have limitations: JPG cannot retain transparency; canvas compression can miss a target size; passport resizing does not validate official photo criteria; browser support varies; CSV/JSON conversions expect tabular records. Keep source files and review outputs before important use.
 
