@@ -256,14 +256,15 @@ test("homepage directory totals and category badges match the published cards", 
   assert.equal((html.match(/data-tool-card/g) || []).length, 77);
   assert.match(html, /id="category-count">10</);
   assert.ok(js.includes("categoryTotals.size"));
-  assert.ok(js.includes("categoryTotals.get(button.dataset.categoryFilter)"));
+  assert.ok(js.includes("categoryTotals.get(category)"));
   assert.ok(js.includes('icon.querySelector("svg")'));
 });
 
-test("privacy page discloses currently embedded advertising resources", () => {
+test("privacy page accurately discloses advertising and third-party data handling", () => {
   const html = require("node:fs").readFileSync(require.resolve("../privacy/index.html"), "utf8");
-  assert.ok(html.includes("Advertising scripts are currently embedded"));
-  assert.ok(!html.includes("No advertising tag or analytics property is preconfigured"));
+  assert.ok(html.includes("Google AdSense code"));
+  assert.ok(html.includes("advertising partners"));
+  assert.ok(html.includes("Third-party services"));
 });
 
 
