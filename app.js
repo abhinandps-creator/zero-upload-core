@@ -37,6 +37,18 @@
     return { wrapper, input };
   };
 
+  function fileMatchesAccept(file, accept) {
+    if (!file || !accept) return Boolean(file);
+    const rules = accept.split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
+    const name = String(file.name || "").toLowerCase();
+    const type = String(file.type || "").toLowerCase();
+    return rules.some(rule => rule.startsWith(".")
+      ? name.endsWith(rule)
+      : rule.endsWith("/*")
+        ? type.startsWith(rule.slice(0, -1))
+        : type === rule);
+  }
+
   const formatBytes = bytes => bytes < 1024
     ? bytes + " B"
     : bytes < 1048576
@@ -159,6 +171,18 @@
 
     function choose(file) {
       if (!file) return;
+      if (!fileMatchesAccept(file, accept)) {
+        selectedFile = null;
+        input.value = "";
+        meta.textContent = "Unsupported file: " + file.name;
+        preview.hidden = true;
+        preview.removeAttribute("src");
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+        clearResult();
+        report("Choose a supported image file. Accepted formats: " + accept + ".");
+        return;
+      }
       selectedFile = file;
       clearResult();
       meta.textContent = file.name + " · " + formatBytes(file.size) + " · " + (file.type || "unknown format");
@@ -184,7 +208,8 @@
     drop.addEventListener("drop", event => {
       event.preventDefault();
       drop.classList.remove("is-dragging");
-      choose(event.dataTransfer && event.dataTransfer.files[0]);
+      const files = event.dataTransfer && event.dataTransfer.files;
+      choose(files && files[0]);
     });
 
     return {
@@ -401,8 +426,13 @@
     root.append(fileField);
     filePicker.addEventListener("change", async () => {
       if (!filePicker.files || !filePicker.files[0]) return;
+      const file = filePicker.files[0];
+      if (!fileMatchesAccept(file, filePicker.accept)) {
+        filePicker.value = "";
+        return report("Choose a supported " + (jsonToCsv ? "JSON" : "CSV") + " file.");
+      }
       try {
-        input.input.value = await readTextFile(filePicker.files[0]);
+        input.input.value = await readTextFile(file);
         clearResult();
         report("File loaded. Select Convert when you are ready.");
       } catch (error) {
