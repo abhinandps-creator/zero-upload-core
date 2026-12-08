@@ -18,9 +18,21 @@
     if (status) status.textContent = message;
   };
 
+  const buttonIcons = [
+    [/convert|resize|compress/i, "⇄"],
+    [/calculate/i, "∑"],
+    [/download/i, "↓"],
+    [/copy/i, "▣"],
+    [/clear|reset/i, "↺"],
+    [/generate|create|run|test|decode|encode|format|compare|hash|check/i, "✦"]
+  ];
+
   const makeButton = (label, secondary) => {
-    const button = node("button", secondary ? "btn secondary" : "btn", label);
+    const button = node("button", secondary ? "btn secondary" : "btn", "");
     button.type = "button";
+    const icon = node("span", "btn__icon", (buttonIcons.find(([pattern]) => pattern.test(label)) || [null, "•"])[1]);
+    icon.setAttribute("aria-hidden", "true");
+    button.append(icon, node("span", "", label));
     return button;
   };
 
@@ -168,11 +180,67 @@
 
     let selectedFile = null;
     let previewUrl = null;
+    let previewRequest = 0;
+
+    async function renderSafePreview(file) {
+      const requestId = ++previewRequest;
+      preview.hidden = true;
+      preview.removeAttribute("src");
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = null;
+
+      if (typeof createImageBitmap !== "function") {
+        meta.textContent = file.name + " · " + formatBytes(file.size) + " · Preview unavailable in this browser";
+        return;
+      }
+
+      try {
+        // Decode only a bounded thumbnail. Never point the preview element at
+        // the original full-resolution upload, which can exhaust mobile memory.
+        const bitmap = await createImageBitmap(file, {
+          resizeWidth: 960,
+          resizeHeight: 960,
+          resizeQuality: "high"
+        });
+        if (requestId !== previewRequest || selectedFile !== file) {
+          bitmap.close();
+          return;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        const context = canvas.getContext("2d", { alpha: true });
+        if (!context) throw new Error("Preview canvas is unavailable.");
+        context.drawImage(bitmap, 0, 0);
+        bitmap.close();
+
+        const thumbnail = await canvasBlob(canvas, "image/png");
+        if (requestId !== previewRequest || selectedFile !== file) return;
+        previewUrl = URL.createObjectURL(thumbnail);
+        preview.onload = () => {
+          if (requestId === previewRequest) preview.hidden = false;
+        };
+        preview.onerror = () => {
+          preview.hidden = true;
+          preview.removeAttribute("src");
+          if (previewUrl) URL.revokeObjectURL(previewUrl);
+          previewUrl = null;
+          meta.textContent = file.name + " · " + formatBytes(file.size) + " · Preview unavailable";
+        };
+        preview.src = previewUrl;
+      } catch {
+        if (requestId !== previewRequest || selectedFile !== file) return;
+        preview.hidden = true;
+        preview.removeAttribute("src");
+        meta.textContent = file.name + " · " + formatBytes(file.size) + " · Preview unavailable; conversion may still work";
+      }
+    }
 
     function choose(file) {
       if (!file) return;
       if (!fileMatchesAccept(file, accept)) {
         selectedFile = null;
+        previewRequest += 1;
         input.value = "";
         meta.textContent = "Unsupported file: " + file.name;
         preview.hidden = true;
@@ -186,15 +254,14 @@
       selectedFile = file;
       clearResult();
       meta.textContent = file.name + " · " + formatBytes(file.size) + " · " + (file.type || "unknown format");
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-      previewUrl = null;
       if ((file.type || "").startsWith("image/") && !/\.hei[cf]$/i.test(file.name)) {
-        previewUrl = URL.createObjectURL(file);
-        preview.src = previewUrl;
-        preview.hidden = false;
+        renderSafePreview(file);
       } else {
+        previewRequest += 1;
         preview.removeAttribute("src");
         preview.hidden = true;
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
       }
       report("File selected. Choose the action below to continue.");
     }
@@ -217,6 +284,7 @@
       get file() { return selectedFile; },
       clear() {
         selectedFile = null;
+        previewRequest += 1;
         input.value = "";
         meta.textContent = "No file selected.";
         preview.hidden = true;
