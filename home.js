@@ -44,7 +44,7 @@
     if (!icon) return;
     const href = card.getAttribute("href") || "";
     const queryAction = href.match(/[?&]tool=([^&]+)/)?.[1];
-    const path = href.split("?")[0].replace(/^\\/+|\\/+$/g, "");
+    const path = href.split("?")[0].replace(/^\/+|\/+$/g, "");
     const key = queryAction || path;
     icon.textContent = taskIcons[key] || categoryIcons[card.dataset.category] || "✦";
     icon.dataset.iconCategory = (card.dataset.category || "tools").toLowerCase().replace(/[^a-z]+/g, "-");
