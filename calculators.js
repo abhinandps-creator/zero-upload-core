@@ -46,7 +46,7 @@
     emi: "Estimate a monthly loan payment from the amount borrowed, annual interest rate and tenure in months. Fees and lender rules can change the actual payment.",
     simple: "Estimate interest calculated on the original principal only.",
     compound: "Estimate growth when interest is added to the balance at regular intervals.",
-    age: "Enter a birth date and an end date to calculate completed years, months and days.",
+    age: "Enter your date of birth and choose an optional date to calculate your exact age. Leave the second date set to today for your current age.",
     date: "Count the calendar days between two dates. The start date is not counted as an extra day.",
     bmi: "Calculate BMI from weight in kilograms and height in centimetres. Adult categories are screening references, not a diagnosis.",
     cagr: "Calculate the compound annual growth rate between beginning and ending values.",
@@ -83,8 +83,8 @@
       ["d", "Compounding periods per year", "12", "For example, 12 means monthly compounding."]
     ],
     age: [
-      ["a", "Birth date", "2000-01-01", "Choose the date of birth."],
-      ["b", "Calculate age on", "", "Leave blank to use today's date."]
+      ["a", "Date of birth", "", "Choose your date of birth. Future dates are not accepted."],
+      ["b", "Calculate age on", "", "Defaults to today. Choose an earlier date to calculate historical age."]
     ],
     date: [
       ["a", "Start date", "2026-01-01", "Choose the first date."],
@@ -120,7 +120,7 @@
     const result = element("button", secondary ? "btn secondary" : "btn");
     result.type = "button";
     const iconMap = [
-      [/calculate/i, "∑"], [/copy/i, "▣"], [/download|export/i, "↓"],
+      [/calculate/i, "∑"], [/copy/i, "⧉"], [/download|export/i, "↓"],
       [/reset|clear/i, "↺"], [/example|sample/i, "◇"],
       [/generate|create|run|test|decode|encode|format|compare|hash|check/i, "✦"]
     ];
@@ -199,7 +199,15 @@
       input.step = "any";
       if (defaultValue) input.value = defaultValue;
       if (action === "age" && key === "b") input.value = today();
+      if (action === "age" && key === "a") input.max = today();
+      if (action === "age" && key === "b") input.min = inputs[0]?.input.value || "";
       if (isDate) input.setAttribute("autocomplete", "off");
+      if (action === "age" && key === "a") {
+        input.addEventListener("change", () => {
+          const targetDate = fields.querySelector("#calculator-b");
+          if (targetDate) targetDate.min = input.value || "";
+        });
+      }
       wrapper.append(label, input, element("p", "hint", hint));
       fields.append(wrapper);
       inputs.push({ key, input });
@@ -222,11 +230,19 @@
     try {
       const lines = core.calculate(currentAction, values);
       output.replaceChildren();
-      lines.forEach(line => {
-        const row = element("div", "calculator-result__row");
-        row.append(element("span", "", line.label), element("strong", "", line.value));
+      lines.forEach((line, index) => {
+        const row = element("div", "calculator-result__row" + (currentAction === "age" ? " calculator-result__row--age" : ""));
+        if (currentAction === "age") {
+          const marks = { "Age": "🎂", "Total months": "🗓️", "Total days": "⏳", "Next birthday": "🎉" };
+          const mark = element("span", "calculator-result__icon", marks[line.label] || "✓");
+          mark.setAttribute("aria-hidden", "true");
+          row.append(mark);
+        }
+        row.append(element("span", "calculator-result__label", line.label), element("strong", "calculator-result__value", line.value));
         output.append(row);
       });
+      if (currentAction === "age") output.classList.add("calculator-result--age");
+      else output.classList.remove("calculator-result--age");
       setStatus("Calculated locally. Verify important financial, health or date-related results independently.");
     } catch (error) {
       output.textContent = "Your result will appear here after you correct the inputs.";
@@ -243,6 +259,13 @@
   resetButton.addEventListener("click", () => {
     buildFields(currentAction);
     setStatus("Values reset.");
+  });
+
+  fields.addEventListener("keydown", event => {
+    if (event.key === "Enter" && currentAction === "age") {
+      event.preventDefault();
+      calculateButton.click();
+    }
   });
 
   selectAction(requested);
