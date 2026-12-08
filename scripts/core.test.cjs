@@ -190,3 +190,24 @@ test("image preview has a compatible fallback and guards stale async previews", 
   assert.match(source, /reader\.readAsDataURL\(file\)/);
   assert.match(source, /requestId !== previewRequest \|\| selectedFile !== file/);
 });
+
+
+test("calculator action buttons use named icons, including calculate", () => {
+  const source = require("node:fs").readFileSync(require.resolve("../calculators.js"), "utf8");
+  assert.match(source, /\[\/calculate\/i, "calculate action should have an icon");
+  assert.match(source, /Copy result/);
+  assert.match(source, /Reset/);
+  assert.match(source, /calculator-result__icon/);
+});
+
+test("age calculator blocks future birth dates and supports keyboard calculate", () => {
+  const source = require("node:fs").readFileSync(require.resolve("../calculators.js"), "utf8");
+  assert.match(source, /input\.max = today\(\)/);
+  assert.match(source, /event\.key === "Enter"/);
+  assert.match(source, /targetDate\.min = input\.value/);
+});
+
+test("calculator toolkit loads shared interface styles", () => {
+  const source = require("node:fs").readFileSync(require.resolve("../calculators/index.html"), "utf8");
+  assert.match(source, /href="\/tool-ui\.css"/);
+});
