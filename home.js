@@ -37,11 +37,11 @@
   const categoryIcons = {
     "Developer tools": "⌘", "Calculators": "∑", "Image conversion": "🖼️",
     "Image compression": "🗜️", "Image resizing": "📐", "Data conversion": "📊",
-    "Text utilities": "🔤", "Time conversion": "🕒", "Unit conversion": "↔"
+    "Text utilities": "🔤", "Time conversion": "🕒", "Unit conversion": "↔", "Image editing": "✂️"
   };
   cards.forEach(card => {
     const icon = card.querySelector(".tool-card__icon");
-    if (!icon) return;
+    if (!icon || icon.querySelector("svg")) return;
     const href = card.getAttribute("href") || "";
     const queryAction = href.match(/[?&]tool=([^&]+)/)?.[1];
     const path = href.split("?")[0].replace(/^\/+|\/+$/g, "");
@@ -55,6 +55,14 @@
   const total = cards.length;
   const count = document.getElementById("tool-count");
   if (count) count.textContent = String(total);
+  const categoryTotals = new Map();
+  cards.forEach(card => categoryTotals.set(card.dataset.category, (categoryTotals.get(card.dataset.category) || 0) + 1));
+  const categoryCount = document.getElementById("category-count");
+  if (categoryCount) categoryCount.textContent = String(categoryTotals.size);
+  filters.forEach(button => {
+    const badge = button.querySelector("span");
+    if (badge) badge.textContent = String(button.dataset.categoryFilter === "all" ? total : (categoryTotals.get(button.dataset.categoryFilter) || 0));
+  });
 
   function render() {
     const query = (search?.value || "").trim().toLocaleLowerCase();
