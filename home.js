@@ -13,6 +13,44 @@
   const filters = Array.from(document.querySelectorAll("[data-category-filter]"));
   let activeCategory = "all";
 
+  // Give every directory card a task-specific visual cue rather than
+  // repeating the same generic code or category symbol.
+  const taskIcons = {
+    json: "{}", base64: "🔐", url: "🔗", jwt: "🪪", uuid: "🆔", hash: "🔏",
+    password: "🔑", regex: "🔎", color: "🎨", html: "🏷️", timestamp: "⏱️",
+    lorem: "✍️", slug: "🔗", diff: "📝", csv: "📊",
+    percent: "%", discount: "🏷️", gst: "🧾", emi: "🏦", simple: "📈",
+    compound: "📈", age: "🎂", date: "📅", bmi: "⚖️", cagr: "📊",
+    margin: "💹", tip: "🧮",
+    "png-to-webp": "🖼️", "png-to-jpg": "🌄", "jpg-to-png": "🌅",
+    "jpg-to-webp": "🖼️", "webp-to-png": "🌄", "webp-to-jpg": "🌅",
+    "png-to-ico": "🪟", "heic-to-jpg": "📷",
+    "compress-jpg-to-50kb": "🗜️", "compress-image-to-100kb": "📦",
+    "resize-image-for-passport": "🪪",
+    "json-to-csv": "📊", "csv-to-json": "📋",
+    "text-to-base64": "🔐", "url-encoder-decoder": "🔗",
+    "ist-to-est": "🌐", "unix-timestamp-converter": "🕒",
+    "cm-to-inches": "📏", "inches-to-cm": "📐",
+    "kg-to-lbs": "⚖️", "lbs-to-kg": "⚖️",
+    "sq-ft-to-cents": "🏡", "sq-m-to-sq-ft": "📐"
+  };
+  const categoryIcons = {
+    "Developer tools": "⌘", "Calculators": "∑", "Image conversion": "🖼️",
+    "Image compression": "🗜️", "Image resizing": "📐", "Data conversion": "📊",
+    "Text utilities": "🔤", "Time conversion": "🕒", "Unit conversion": "↔"
+  };
+  cards.forEach(card => {
+    const icon = card.querySelector(".tool-card__icon");
+    if (!icon) return;
+    const href = card.getAttribute("href") || "";
+    const queryAction = href.match(/[?&]tool=([^&]+)/)?.[1];
+    const path = href.split("?")[0].replace(/^\\/+|\\/+$/g, "");
+    const key = queryAction || path;
+    icon.textContent = taskIcons[key] || categoryIcons[card.dataset.category] || "✦";
+    icon.dataset.iconCategory = (card.dataset.category || "tools").toLowerCase().replace(/[^a-z]+/g, "-");
+    icon.setAttribute("aria-label", (card.querySelector("strong")?.textContent || "Tool") + " icon");
+  });
+
   if (year) year.textContent = new Date().getFullYear();
   const total = cards.length;
   const count = document.getElementById("tool-count");
