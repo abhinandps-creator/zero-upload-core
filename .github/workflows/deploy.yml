@@ -29,6 +29,7 @@ jobs:
           node --check developer-tools.js
           node --check calculators.js
           node --check sw.js
+          node --check extended-tools.js
           node --check scripts/validate.mjs
           node --check scripts/core.test.cjs
       - name: Test shared conversion and calculation logic
