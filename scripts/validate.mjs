@@ -6,7 +6,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const fail = [];
 const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
 const tools = JSON.parse(read("tools.json"));
-const supported = new Set(["image","heic","ico","compress","passport","unit","jsoncsv","timezone","text","timestamp","hub"]);
+const supported = new Set(["image","heic","ico","compress","passport","unit","jsoncsv","timezone","text","timestamp","hub","imageedit","imagebase64","textutil","mathutil"]);
 if (!Array.isArray(tools) || tools.length < 20) fail.push("tools.json must contain at least 20 tool definitions");
 const slugs = new Set();
 for (const tool of tools) {
@@ -39,6 +39,10 @@ if (!sitemap.includes("https://zeroupload.online/")) fail.push("Sitemap missing 
 if (!read("robots.txt").includes("https://zeroupload.online/sitemap.xml")) fail.push("robots.txt missing sitemap URL");
 if (!read("index.html").includes("/home.js")) fail.push("Homepage missing home.js");
 if (!/tool\.kind\s*===?\s*["']unit["']/.test(read("app.js"))) fail.push("Unit converter dispatcher missing");
+const appSource = read("app.js");
+for (const kind of ["imageedit","imagebase64","textutil","mathutil"]) {
+  if (!appSource.includes('tool.kind === "' + kind + '"')) fail.push("Missing app engine dispatcher for " + kind);
+}
 if (fail.length) {
   console.error("ZeroUpload validation failed:");
   fail.forEach(x => console.error(" - " + x));
