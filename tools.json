@@ -36,8 +36,8 @@
     "to": "JPG",
     "mime": "image/jpeg",
     "extension": "jpg",
-    "description": "Convert HEIC and HEIF photos to JPG with browser-based processing.",
-    "intro": "HEIC decoding varies by browser. A decoder is loaded on demand when native browser decoding is unavailable.",
+    "description": "Convert HEIC and HEIF photos to JPG when your browser supports native HEIC decoding. Files stay on your device.",
+    "intro": "HEIC/HEIF decoding depends on native browser support. This tool does not upload files or download a third-party decoder. If your browser cannot open the file, use a browser with HEIC support or convert it locally on your device first.",
     "kind": "heic",
     "ext": "jpg"
   },
