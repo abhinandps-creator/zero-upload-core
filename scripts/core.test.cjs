@@ -105,7 +105,7 @@ test("service worker revalidates app code and navigations after releases", () =>
 test("tool pages load the shared engine before fetching tool configuration", () => {
   const fs = require("node:fs");
   const source = fs.readFileSync(require.resolve("../app.js"), "utf8");
-  assert.match(source, /async function loadSharedCore\\(\\)/);
-  assert.match(source, /script\\.src = "\/tool-core\\.js"/);
-  assert.match(source, /await loadSharedCore\\(\\)/);
+  assert.ok(source.includes("async function loadSharedCore()"));
+  assert.ok(source.includes('script.src = "/tool-core.js"'));
+  assert.ok(source.includes("await loadSharedCore()"));
 });
