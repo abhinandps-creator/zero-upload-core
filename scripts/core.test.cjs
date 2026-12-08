@@ -96,7 +96,7 @@ test("file picker MIME and extension matching accepts allowed formats only", () 
 test("service worker revalidates app code and navigations after releases", () => {
   const fs = require("node:fs");
   const worker = fs.readFileSync(require.resolve("../sw.js"), "utf8");
-  assert.match(worker, /zeroupload-shell-v11/);
+  assert.match(worker, /zeroupload-shell-v12/);
   assert.match(worker, /isAppCode/);
   assert.match(worker, /fetch\(request\)\.then/);
   assert.match(worker, /caches\.match\(request\)/);
@@ -246,4 +246,22 @@ test("calculator directory uses valid distinct SVG icons", () => {
   const html = require("node:fs").readFileSync(require.resolve("../index.html"), "utf8");
   assert.equal((html.match(/tool-card__icon--svg/g) || []).length, 12);
   assert.ok(!html.includes('<path d="<'));
+});
+
+
+test("homepage directory totals and category badges match the published cards", () => {
+  const fs = require("node:fs");
+  const html = fs.readFileSync(require.resolve("../index.html"), "utf8");
+  const js = fs.readFileSync(require.resolve("../home.js"), "utf8");
+  assert.equal((html.match(/data-tool-card/g) || []).length, 77);
+  assert.match(html, /id="category-count">10</);
+  assert.ok(js.includes("categoryTotals.size"));
+  assert.ok(js.includes("categoryTotals.get(button.dataset.categoryFilter)"));
+  assert.ok(js.includes('icon.querySelector("svg")'));
+});
+
+test("privacy page discloses currently embedded advertising resources", () => {
+  const html = require("node:fs").readFileSync(require.resolve("../privacy/index.html"), "utf8");
+  assert.ok(html.includes("Advertising scripts are currently embedded"));
+  assert.ok(!html.includes("No advertising tag or analytics property is preconfigured"));
 });
