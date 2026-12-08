@@ -783,7 +783,7 @@
       rotate.addEventListener("click",()=>{rotation=(rotation+90)%360;update();});back.addEventListener("click",()=>{rotation=(rotation+270)%360;update();});fx.addEventListener("click",()=>{flipX=!flipX;update();});fy.addEventListener("click",()=>{flipY=!flipY;update();});
       save.addEventListener("click",async()=>{if(!image)return report("Choose an image first.");const swap=rotation%180!==0,W=swap?image.naturalHeight:image.naturalWidth,H=swap?image.naturalWidth:image.naturalHeight,c=document.createElement("canvas");c.width=W;c.height=H;const ctx=c.getContext("2d");ctx.translate(W/2,H/2);ctx.rotate(rotation*Math.PI/180);ctx.scale(flipX?-1:1,flipY?-1:1);ctx.drawImage(image,-image.naturalWidth/2,-image.naturalHeight/2);try{saveBlob(await canvasBlob(c,"image/png"),safeFilename(source.name)+"-edited.png");}catch(e){report(e.message);}});
     } else {
-      const text=makeField("Watermark text","watermark-text","© ZeroUpload"),size=field("Font size (pixels)","watermark-size","36"),opacity=field("Opacity percent","watermark-opacity","45");
+      const text=makeField("Watermark text","watermark-text","text","© ZeroUpload"),size=field("Font size (pixels)","watermark-size","36"),opacity=field("Opacity percent","watermark-opacity","45");
       root.append(text.wrapper);
       const position=document.createElement("select");[["center","Center"],["bottom-right","Bottom right"],["bottom-left","Bottom left"],["top-right","Top right"],["top-left","Top left"]].forEach(([v,l])=>{const o=node("option","",l);o.value=v;position.append(o);});const pf=node("div","field");pf.append(node("label","","Position"),position);root.append(pf);
       const run=makeButton("Apply watermark and download");root.append(run);
@@ -801,7 +801,7 @@
   }
 
   function textUtilityTool(tool){
-    const mode=tool.mode,input=makeField("Input","utility-input","textarea",mode==="jsonvalidate"?'{"name":"ZeroUpload","active":true}':mode==="yaml"?"name: ZeroUpload\nactive: true\ntools:\n  - image\n  - text":"");
+    const mode=tool.mode,input=makeField("Input","utility-input","textarea",mode==="jsonvalidate"?'{"name":"ZeroUpload","active":true}':mode==="yaml"?"name: ZeroUpload\nactive: true\ncount: 52":"");
     input.input.spellcheck=false;input.input.classList.add("code-input");root.append(input.wrapper);
     const output=makeField("Output","utility-output","textarea","","Result appears here.");output.input.readOnly=true;output.input.classList.add("output-input","code-input");root.append(output.wrapper);
     let modeSelect=null,flag=null;
@@ -809,7 +809,7 @@
     if(mode==="dedupe"){flag=document.createElement("input");flag.type="checkbox";const l=node("label","","Ignore case");l.prepend(flag);root.append(l);}
     const run=makeButton("Run tool"),copy=makeButton("Copy output",true),download=makeButton("Download output",true);root.append(run,copy,download);let result="";
     run.addEventListener("click",()=>{const s=input.input.value;try{let out="";
-      if(mode==="count"){const words=(s.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)||[]).length;out="Words: "+words+"\nCharacters: "+s.length+"\nCharacters (no spaces): "+s.replace(/\s/g,"").length+"\nParagraphs: "+(s.trim()?s.trim().split(/\n\s*\n/).length:0)+"\nEstimated reading time: "+Math.max(1,Math.ceil(words/200))+" min";}
+      if(mode==="count"){const words=(s.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)||[]).length;out="Words: "+words+"\nCharacters: "+s.length+"\nCharacters (no spaces): "+s.replace(/\s/g,"").length+"\nSentences: "+(s.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[]).filter(x=>x.trim()).length+"\nParagraphs: "+(s.trim()?s.trim().split(/\n\s*\n/).length:0)+"\nEstimated reading time: "+Math.max(1,Math.ceil(words/200))+" min";}
       if(mode==="case"){out=s;if(modeSelect.value==="upper")out=s.toUpperCase();if(modeSelect.value==="lower")out=s.toLowerCase();if(modeSelect.value==="title")out=s.toLowerCase().replace(/\b\p{L}/gu,c=>c.toUpperCase());if(modeSelect.value==="sentence")out=s.toLowerCase().replace(/(^\s*\p{L}|[.!?]\s+\p{L})/gu,c=>c.toUpperCase());}
       if(mode==="dedupe"){const seen=new Set();out=s.split(/\r?\n/).filter(line=>{const key=flag.checked?line.toLowerCase():line;if(seen.has(key))return false;seen.add(key);return true;}).join("\n");}
       if(mode==="sort"){out=s.split(/\r?\n/).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:"base"})).join("\n");}
@@ -818,7 +818,7 @@
       if(mode==="htmlmin"){out=s.replace(/<!--[\s\S]*?-->/g,"").replace(/>\s+</g,"><").replace(/[ \t]{2,}/g," ").trim();}
       if(mode==="markdown"){const esc=x=>x.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");out=s.split(/\r?\n/).map(line=>{const h=line.match(/^(#{1,6})\s+(.+)$/);return h?"<h"+h[1].length+">"+esc(h[2])+"</h"+h[1].length+">":line.trim()?"<p>"+esc(line)+"</p>":"";}).filter(Boolean).join("\n");}
       if(mode==="xml"){const doc=new DOMParser().parseFromString(s,"application/xml");const err=doc.querySelector("parsererror");if(err)throw new Error("Invalid XML: "+err.textContent.slice(0,250));out=new XMLSerializer().serializeToString(doc).replace(/></g,">\n<");}
-      if(mode==="yaml"){const obj={};let current=obj;for(const line of s.split(/\r?\n/)){if(!line.trim())continue;const m=line.match(/^(\s*)([^:#][^:]*):(?:\s*(.*))?$/);if(m){const value=(m[3]||"").trim();current[m[2].trim()]=value==="true"?true:value==="false"?false:value===""?{}:/^-?\d+(?:\.\d+)?$/.test(value)?Number(value):value.replace(/^['"]|['"]$/g,"");}}out=JSON.stringify(obj,null,2);}
+      if(mode==="yaml"){const obj=Object.create(null);for(const line of s.split(/\r?\n/)){if(!line.trim()||/^\s*#/.test(line))continue;if(/^\s/.test(line)||/^\s*-/.test(line))throw new Error("Only flat YAML key-value mappings are supported; nested mappings and lists are not supported.");const m=line.match(/^([^:#][^:]*):(?:\s*(.*))?$/);if(!m)throw new Error("Invalid YAML mapping line: "+line);const key=m[1].trim(),raw=(m[2]||"").trim();if(!key||Object.prototype.hasOwnProperty.call(obj,key))throw new Error("YAML keys must be non-empty and unique.");let value=raw;if(raw==="true")value=true;else if(raw==="false")value=false;else if(raw==="null"||raw==="~")value=null;else if(/^-?(?:\d+\.?\d*|\.\d+)$/.test(raw))value=Number(raw);else if((raw.startsWith('"')&&raw.endsWith('"'))||(raw.startsWith("'")&&raw.endsWith("'")))value=raw.slice(1,-1);obj[key]=value;}out=JSON.stringify(obj,null,2);}
       result=out;output.input.value=out;report("Done. Check the result before using it.");
     }catch(e){result="";output.input.value="";report(e.message||"Invalid input.");}});
     copy.addEventListener("click",async()=>{if(!result)return report("Run the tool first.");try{await navigator.clipboard.writeText(result);report("Copied output.");}catch{report("Select the output and copy manually.");}});
