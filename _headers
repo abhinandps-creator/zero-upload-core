@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://bauval.org https://*.bauval.org https://bicea.org https://*.bicea.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://bauval.org https://*.bauval.org https://bicea.org https://*.bicea.org; font-src 'self' data:; connect-src 'self' https://bauval.org https://*.bauval.org https://bicea.org https://*.bicea.org; frame-src https://bauval.org https://*.bauval.org https://bicea.org https://*.bicea.org; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://bauval.org https://*.bauval.org https://bicea.org https://*.bicea.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; frame-src https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
