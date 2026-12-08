@@ -213,13 +213,18 @@ test("calculator toolkit loads shared interface styles", () => {
 });
 
 
-test("every registered tool kind is handled by the application dispatcher", () => {
+test("every registered tool kind is handled by its application engine", () => {
   const fs = require("node:fs");
   const tools = JSON.parse(fs.readFileSync(require.resolve("../tools.json"), "utf8"));
   const app = fs.readFileSync(require.resolve("../app.js"), "utf8");
+  const extended = fs.readFileSync(require.resolve("../extended-tools.js"), "utf8");
   const kinds = new Set(tools.map(tool => tool.kind));
   for (const kind of kinds) {
-    if (["hub"].includes(kind)) continue;
+    if (kind === "hub") continue;
+    if (kind === "extended") {
+      assert.ok(extended.includes("const run=async m=>"), "extended engine missing");
+      continue;
+    }
     assert.ok(app.includes('tool.kind === "' + kind + '"') || (["image","heic","ico","compress","passport"].includes(kind) && app.includes('["image", "heic", "ico", "compress", "passport"]')), "dispatcher missing " + kind);
   }
 });
