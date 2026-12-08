@@ -47,7 +47,7 @@ test("HEX, RGB and HSL are accepted and normalized", () => {
   assert.deepEqual(core.normalizeColor("#315ce8"), {
     hex: "#315ce8",
     rgb: "rgb(49, 92, 232)",
-    hsl: "hsl(228, 80%, 55%)"
+    hsl: "hsl(226, 80%, 55%)"
   });
   assert.equal(core.normalizeColor("rgb(255, 0, 0)").hex, "#ff0000");
   assert.equal(core.normalizeColor("hsl(0, 100%, 50%)").rgb, "rgb(255, 0, 0)");
@@ -87,8 +87,8 @@ test("password and UUID helpers use the supplied Web Crypto source", () => {
 test("file picker MIME and extension matching accepts allowed formats only", () => {
   const fs = require("node:fs");
   const source = fs.readFileSync(require.resolve("../app.js"), "utf8");
-  assert.match(source, /function fileMatchesAccept\\(file, accept\\)/);
-  assert.match(source, /files && files\\[0\\]/);
+  assert.match(source, /function fileMatchesAccept\(file, accept\)/);
+  assert.match(source, /files && files\[0\]/);
   assert.match(source, /Choose a supported image file/);
   assert.match(source, /Choose a supported .* file/);
 });
@@ -98,6 +98,6 @@ test("service worker revalidates app code and navigations after releases", () =>
   const worker = fs.readFileSync(require.resolve("../sw.js"), "utf8");
   assert.match(worker, /zeroupload-shell-v3/);
   assert.match(worker, /isAppCode/);
-  assert.match(worker, /fetch\\(request\\)\\.then/);
-  assert.match(worker, /caches\\.match\\(request\\)/);
+  assert.match(worker, /fetch\(request\)\.then/);
+  assert.match(worker, /caches\.match\(request\)/);
 });
