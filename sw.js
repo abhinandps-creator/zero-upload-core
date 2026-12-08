@@ -29,7 +29,7 @@ self.addEventListener("fetch", event => {
 
   // HTML and application code must revalidate so a deployment cannot leave
   // visitors running stale JavaScript from an older broken release.
-  const isAppCode = /\\.(?:js|json|css)$/.test(url.pathname) ||
+  const isAppCode = /\.(?:js|json|css)$/.test(url.pathname) ||
     request.mode === "navigate" || url.pathname.endsWith("/");
 
   if (isAppCode) {
