@@ -91,6 +91,8 @@ for(const file of walk(ROOT)){
  const item=findRecord(file);if(!item)continue;
  const before=fs.readFileSync(file,"utf8");
  let html=before;
+ // Preserve explicitly authored pages with their own verified copy and matching structured data.
+ if(html.includes("data-geo-enhancement")){processed++;continue;}
  const metadata=head(item);
  html=html.replace(/<title>[\s\S]*?<\/title>/i,"")
   .replace(/<meta\s+name="description"[^>]*>/i,"")
