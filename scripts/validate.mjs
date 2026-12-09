@@ -43,6 +43,18 @@ const appSource = read("app.js");
 for (const kind of ["imageedit","imagebase64","textutil","mathutil"]) {
   if (!appSource.includes('tool.kind === "' + kind + '"')) fail.push("Missing app engine dispatcher for " + kind);
 }
+
+for (const route of ["image-converters","image-compression","image-resizing","image-editing","unit-converters","data-converters","text-utilities","time-converters"]) {
+  if (!fs.existsSync(path.join(root, route, "index.html"))) fail.push("Missing category hub: " + route);
+  if (!home.includes('href="/' + route + '/"')) fail.push("Homepage missing category hub link: " + route);
+}
+for (const bot of ["Googlebot","Bingbot","OAI-SearchBot","ChatGPT-User","PerplexityBot","ClaudeBot","Applebot-Extended","Bytespider"]) {
+  if (!read("robots.txt").includes("User-agent: " + bot)) fail.push("robots.txt missing crawler: " + bot);
+}
+for (const file of ["llms.txt","llms-full.txt","scripts/seo-generator.mjs","scripts/generate-sitemap.mjs"]) {
+  if (!fs.existsSync(path.join(root,file))) fail.push("Missing SEO/GEO generator asset: " + file);
+}
+
 if (fail.length) {
   console.error("ZeroUpload validation failed:");
   fail.forEach(x => console.error(" - " + x));
