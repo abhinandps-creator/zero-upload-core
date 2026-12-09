@@ -50,3 +50,17 @@ nav a:hover { background: #f0f3ff; color: #315ce8; text-decoration: none; }
 .comparison-table thead th{background:#f5f7fc}
 .related-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 .related-tools a{display:block;border:1px solid #e0e7f1;border-radius:10px;padding:12px;background:#fff;font-weight:650}
+
+
+/* GEO editorial and reserved ad slots */
+.ad-reserved{display:flex;align-items:center;justify-content:center;min-height:90px;margin:24px 0;border:1px dashed #d7dfeb;background:#f7f9fc;color:#718096;font-size:11px;letter-spacing:.04em}
+.ad-reserved--rectangle{min-height:250px;max-width:970px}
+.geo-editorial{max-width:920px;margin:36px auto 0}
+.direct-answer{border-left:4px solid #315ce8;background:#f3f6ff;border-radius:0 12px 12px 0;padding:16px 18px;line-height:1.75;color:#263654}
+.comparison-wrap{overflow-x:auto;margin:18px 0 28px}
+.comparison-table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
+.comparison-table caption{text-align:left;font-weight:750;padding:10px 0}
+.comparison-table th,.comparison-table td{border:1px solid #e0e7f1;padding:11px;text-align:left;vertical-align:top}
+.comparison-table thead th{background:#f5f7fc}
+.related-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.related-tools a{display:block;border:1px solid #e0e7f1;border-radius:10px;padding:12px;background:#fff;font-weight:650}
