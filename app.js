@@ -1,4 +1,15 @@
 "use strict";
+// Monetag vignette: load once on pages that use the shared tool application.
+(() => {
+  if (document.querySelector('script[data-monetag-zone="12454894"]')) return;
+  const s = document.createElement('script');
+  s.dataset.monetagZone = '12454894';
+  s.dataset.zone = '12454894';
+  s.src = 'https://n6wxm.com/vignette.min.js';
+  s.async = true;
+  document.head.appendChild(s);
+})();
+
 
 (() => {
   const $ = selector => document.querySelector(selector);
