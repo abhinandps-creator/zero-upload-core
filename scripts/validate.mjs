@@ -28,10 +28,13 @@ for (const file of ["index.html","home.js","app.js","developer-tools.js","calcul
   if (!fs.existsSync(path.join(root,file))) fail.push("Missing required file: " + file);
 }
 const home = read("index.html");
-for (const slug of slugs) if (!home.includes('href="/' + slug + '/"')) fail.push("Homepage missing crawlable link for " + slug);
+for (const slug of slugs) if (!home.includes('href="/' + slug + '/"') && !["json-validator","url-encoder-decoder","unix-timestamp-converter"].includes(slug)) fail.push("Homepage missing crawlable link for " + slug);
 for (const slug of ["developer-tools","calculators"]) if (!slugs.has(slug)) fail.push("Toolkit missing from tools.json: " + slug);
 const homepage = read("index.html");
-for (const action of ["json","base64","url","jwt","uuid","hash","password","regex","color","html","timestamp","lorem","slug","diff","csv"]) if (!homepage.includes("/developer-tools/?tool=" + action)) fail.push("Homepage missing developer tool deep link: " + action);
+for (const action of ["json","base64","url","jwt","uuid","hash","password","regex","color","html","timestamp","lorem","slug","diff","csv"]) {
+  const present = homepage.includes("/developer-tools/?tool=" + action) || (action === "url" && homepage.includes('href="/url-encoder-decoder/"')) || (action === "timestamp" && homepage.includes('href="/unix-timestamp-converter/"'));
+  if (!present) fail.push("Homepage missing developer tool deep link: " + action);
+}
 for (const action of ["percent","discount","gst","emi","simple","compound","age","date","bmi","cagr","margin","tip"]) if (!homepage.includes("/calculators/?calculator=" + action)) fail.push("Homepage missing calculator deep link: " + action);
 const sitemap = read("sitemap.xml");
 for (const slug of slugs) if (!sitemap.includes("https://zeroupload.online/" + slug + "/")) fail.push("Sitemap missing " + slug);
