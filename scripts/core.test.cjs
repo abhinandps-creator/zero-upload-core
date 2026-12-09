@@ -242,6 +242,18 @@ test("new unit converters use real select controls with selected defaults", () =
   assert.ok(app.includes('b.value=({"temperature":"Celsius"'));
 });
 
+test("legacy duplicate homepage entries are consolidated while all three tools remain available", () => {
+  const html = require("node:fs").readFileSync(require.resolve("../index.html"), "utf8");
+  const cards = html.match(/<a class="tool-card[^"]*"[^>]*>[\s\S]*?<\/a>/g) || [];
+  assert.equal(cards.length, 74);
+  assert.ok(html.includes("/developer-tools/?tool=json"));
+  assert.ok(html.includes("/developer-tools/?tool=url"));
+  assert.ok(html.includes("/developer-tools/?tool=timestamp"));
+  assert.ok(!cards.some(card => card.includes('href="/json-validator/"')));
+  assert.ok(!cards.some(card => card.includes('href="/url-encoder-decoder/"')));
+  assert.ok(!cards.some(card => card.includes('href="/unix-timestamp-converter/"')));
+});
+
 test("calculator directory uses valid distinct SVG icons", () => {
   const html = require("node:fs").readFileSync(require.resolve("../index.html"), "utf8");
   assert.equal((html.match(/tool-card__icon--svg/g) || []).length, 74);
