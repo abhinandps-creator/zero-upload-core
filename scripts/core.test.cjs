@@ -244,7 +244,7 @@ test("new unit converters use real select controls with selected defaults", () =
 
 test("calculator directory uses valid distinct SVG icons", () => {
   const html = require("node:fs").readFileSync(require.resolve("../index.html"), "utf8");
-  assert.equal((html.match(/tool-card__icon--svg/g) || []).length, 77);
+  assert.equal((html.match(/tool-card__icon--svg/g) || []).length, 74);
   assert.ok(!html.includes('<path d="<'));
 });
 
@@ -253,7 +253,7 @@ test("homepage directory totals and category badges match the published cards", 
   const fs = require("node:fs");
   const html = fs.readFileSync(require.resolve("../index.html"), "utf8");
   const js = fs.readFileSync(require.resolve("../home.js"), "utf8");
-  assert.equal((html.match(/data-tool-card/g) || []).length, 77);
+  assert.equal((html.match(/data-tool-card/g) || []).length, 74);
   assert.match(html, /id="category-count">10</);
   assert.ok(js.includes("categoryTotals.size"));
   assert.ok(js.includes("categoryTotals.get(category)"));
@@ -268,12 +268,12 @@ test("privacy page accurately discloses advertising and third-party data handlin
 });
 
 
-test("all 77 homepage tool cards use accessible content-specific SVG artwork", () => {
+test("all 74 homepage tool cards use accessible content-specific SVG artwork", () => {
   const fs = require("node:fs");
   const html = fs.readFileSync(require.resolve("../index.html"), "utf8");
   const script = fs.readFileSync(require.resolve("../home.js"), "utf8");
   const cards = html.match(/<a class="tool-card[^"]*"[^>]*>[\s\S]*?<\/a>/g) || [];
-  assert.equal(cards.length, 77);
+  assert.equal(cards.length, 74);
   for (const card of cards) {
     assert.match(card, /tool-card__icon--svg/);
     assert.match(card, /<svg class="tool-icon-svg"/);
