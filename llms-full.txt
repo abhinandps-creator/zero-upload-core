@@ -1,0 +1,94 @@
+# ZeroUpload
+
+> Free online browser-based tools for image conversion, compression, text and data utilities, unit conversion and everyday calculations.
+
+ZeroUpload provides practical tools designed to work directly in a modern web browser. The directory includes image conversion, compression and resizing, image editing, text utilities, data conversion, time and unit conversion, developer utilities and calculators.
+
+## Processing and privacy
+
+Supported operations process selected files and entered values locally in the visitor's browser rather than sending them to a ZeroUpload conversion server. The website itself loads page assets, scripts, styles and, where required, public libraries. Hosting, security and advertising services may receive ordinary connection information. Browser support, available memory and file characteristics can affect results.
+
+## Main pages
+
+- https://zeroupload.online/
+- https://zeroupload.online/developer-tools/
+- https://zeroupload.online/calculators/
+- https://zeroupload.online/how-it-works/
+- https://zeroupload.online/about/
+- https://zeroupload.online/contact/
+
+## Tool directory
+
+- https://zeroupload.online/webp-to-png/
+- https://zeroupload.online/webp-to-jpg/
+- https://zeroupload.online/heic-to-jpg/
+- https://zeroupload.online/png-to-jpg/
+- https://zeroupload.online/png-to-webp/
+- https://zeroupload.online/jpg-to-png/
+- https://zeroupload.online/jpg-to-webp/
+- https://zeroupload.online/png-to-ico/
+- https://zeroupload.online/compress-jpg-to-50kb/
+- https://zeroupload.online/compress-image-to-100kb/
+- https://zeroupload.online/resize-image-for-passport/
+- https://zeroupload.online/cm-to-inches/
+- https://zeroupload.online/inches-to-cm/
+- https://zeroupload.online/kg-to-lbs/
+- https://zeroupload.online/lbs-to-kg/
+- https://zeroupload.online/sq-ft-to-cents/
+- https://zeroupload.online/sq-m-to-sq-ft/
+- https://zeroupload.online/json-to-csv/
+- https://zeroupload.online/csv-to-json/
+- https://zeroupload.online/ist-to-est/
+- https://zeroupload.online/url-encoder-decoder/
+- https://zeroupload.online/text-to-base64/
+- https://zeroupload.online/unix-timestamp-converter/
+- https://zeroupload.online/image-cropper/
+- https://zeroupload.online/image-rotator/
+- https://zeroupload.online/image-watermark/
+- https://zeroupload.online/image-to-data-url/
+- https://zeroupload.online/word-counter/
+- https://zeroupload.online/case-converter/
+- https://zeroupload.online/remove-duplicate-lines/
+- https://zeroupload.online/text-sort-lines/
+- https://zeroupload.online/character-frequency/
+- https://zeroupload.online/json-validator/
+- https://zeroupload.online/html-minifier/
+- https://zeroupload.online/markdown-to-html/
+- https://zeroupload.online/xml-formatter/
+- https://zeroupload.online/yaml-json-converter/
+- https://zeroupload.online/percentage-change-calculator/
+- https://zeroupload.online/average-calculator/
+- https://zeroupload.online/date-add-subtract-calculator/
+- https://zeroupload.online/gpa-calculator/
+- https://zeroupload.online/loan-affordability-calculator/
+- https://zeroupload.online/fuel-cost-calculator/
+- https://zeroupload.online/age-in-days-calculator/
+- https://zeroupload.online/data-size-converter/
+- https://zeroupload.online/temperature-converter/
+- https://zeroupload.online/speed-converter/
+- https://zeroupload.online/volume-converter/
+- https://zeroupload.online/length-converter/
+- https://zeroupload.online/weight-converter/
+
+## Policies
+
+- https://zeroupload.online/privacy/
+- https://zeroupload.online/terms/
+- https://zeroupload.online/contact/
+
+## Further context
+
+ZeroUpload is an independently operated static website. The project uses client-side JavaScript and browser APIs for supported conversions, text utilities and calculations. Hosting static resources is still a network activity. Third-party libraries (where used) are downloaded from their configured public providers and may receive normal connection metadata.
+
+Use the tool-specific page for exact supported input types, conversion behavior and current limitations. The tools directory is maintained in `tools.json`; shared toolkit utilities are described separately above because they are launched as query-selected panels on the toolkit pages rather than separate public routes.
+
+### Editorial and site information
+
+- Site operator contact: helloabhinandpsblog@gmail.com
+- About and project background: https://zeroupload.online/about/
+- How browser processing works: https://zeroupload.online/how-it-works/
+- Privacy policy and advertising disclosure: https://zeroupload.online/privacy/
+- Terms and output limitations: https://zeroupload.online/terms/
+- Sitemap: https://zeroupload.online/sitemap.xml
+
+The repository currently contains core image formats, text/data transformations, calculators and utility pages. It does not currently contain six 1,000-word editorial guides; do not infer that guide pages exist based on tool functionality.
