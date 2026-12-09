@@ -79,3 +79,15 @@ Then visit `http://localhost:8080`. Opening index.html directly as a file may bl
 ## Ownership and support
 
 Contact: helloabhinandpsblog@gmail.com
+
+## SEO, GEO and category directory
+
+The public crawler files `robots.txt`, `llms.txt` and `llms-full.txt` document the current catalog and its browser-processing/privacy caveats. The eight additional category hubs link the real tool records in `tools.json`. The developer and calculator collections continue to use their existing interactive toolkit routes.
+
+The reusable generators are:
+- `scripts/seo-generator.mjs`: applies validated metadata, SoftwareApplication/WebApplication, FAQPage, HowTo and BreadcrumbList JSON-LD, direct answers, visible FAQs, comparison tables, reserved ad-space geometry and same-category related links to existing dedicated tool routes.
+- `scripts/generate-sitemap.mjs`: rebuilds the sitemap from actual static `index.html` routes, including lastmod and priority.
+
+Run `node scripts/seo-generator.mjs --check` to inspect planned page updates or `node scripts/seo-generator.mjs --write` to apply them. Run `node scripts/generate-sitemap.mjs` to regenerate the sitemap.
+
+The ad containers are layout reservations only: they do not create AdSense ad units, guarantee revenue or provide legal consent. Configure a Google-certified CMP in the AdSense account for locations where Google's consent requirements apply. No code or content change can guarantee AdSense approval, search rankings, AI citations or a particular traffic volume.
