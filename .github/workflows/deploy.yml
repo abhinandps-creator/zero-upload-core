@@ -30,8 +30,14 @@ jobs:
           node --check calculators.js
           node --check sw.js
           node --check scripts/validate.mjs
+          node --check scripts/seo-generator.mjs
+          node --check scripts/generate-sitemap.mjs
           node --check scripts/core.test.cjs
       - name: Test shared conversion and calculation logic
         run: node --test scripts/core.test.cjs
+      - name: Generate category and GEO content
+        run: |
+          node scripts/seo-generator.mjs --write
+          node scripts/generate-sitemap.mjs
       - name: Validate every route, internal link and SEO asset
         run: node scripts/validate.mjs
