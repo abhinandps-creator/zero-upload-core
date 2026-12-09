@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "zeroupload-shell-v18";
+const CACHE_NAME = "zeroupload-shell-v19";
 const CORE_ASSETS = [
   "/", "/index.html", "/style.css", "/home.css", "/tool-ui.css", "/home.js",
   "/tool-core.js", "/tools.json", "/manifest.webmanifest", "/favicon.svg",
@@ -35,7 +35,7 @@ self.addEventListener("fetch", event => {
     request.mode === "navigate" || url.pathname.endsWith("/");
 
   if (isAppCode) {
-    event.respondWith(fetch(request).then(response => {
+    event.respondWith(fetch(new Request(request, { cache: "no-store" })).then(response => {
       if (response.ok && response.type === "basic") {
         const copy = response.clone();
         caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
