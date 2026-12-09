@@ -613,3 +613,20 @@ body.home-page {
   .how-band { padding: 48px 0; }
   .closing-section { padding-top: 48px; padding-bottom: 51px; }
 }
+
+
+/* Final responsive refinements */
+.home-page .home-hero { isolation: isolate; }
+.home-page .tool-card { min-height: 164px; }
+.home-page .tool-card:focus-visible { outline: 3px solid #8ba5ff; outline-offset: 3px; }
+.home-page .directory-heading p { max-width: 650px; }
+.home-page .category-hub-links .card { min-height: 130px; }
+@media (max-width: 680px) {
+  .home-page .hero-search { flex-wrap: wrap; }
+  .home-page .hero-search input { flex: 1 1 calc(100% - 70px); }
+  .home-page .hero-search > button[type="submit"] { flex: 1 0 100%; }
+  .home-page .tool-card { padding: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-page *, .home-page *::before, .home-page *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

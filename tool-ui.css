@@ -511,3 +511,19 @@
 .tool-page .btn__icon svg,
 .calculator-result__icon svg { display: block; width: 18px; height: 18px; }
 .calculator-result__icon svg { width: 22px; height: 22px; }
+
+
+/* Shared tool-page finishing layer */
+.tool-page { background: #f7f9fc; color: #17233d; }
+.tool-page .top { background: rgba(255,255,255,.95); border-bottom: 1px solid #e3e8f0; backdrop-filter: blur(14px); }
+.tool-page .tool-layout { gap: 22px; }
+.tool-page .panel { border-radius: 20px; border-color: #e1e7f0; box-shadow: 0 14px 38px rgba(22,39,75,.06); }
+.tool-page .panel h2 { letter-spacing: -.035em; }
+.tool-page .tool-aside .side { border-radius: 15px; box-shadow: 0 7px 22px rgba(22,39,75,.035); }
+.tool-page .field input:hover, .tool-page .field textarea:hover, .tool-page .field select:hover { border-color: #b8c6e2; }
+.tool-page .drop-zone { border-color: #c7d3e7; background: linear-gradient(180deg,#fbfcff,#f6f8fd); }
+.tool-page .drop-zone:hover, .tool-page .drop-zone.is-dragging { border-color: #4263eb; background: #f0f4ff; }
+.tool-page .tool-article { padding-bottom: 48px; }
+.tool-page .tool-article h2 { letter-spacing: -.035em; }
+.tool-page .tool-article p, .tool-page .tool-article li { line-height: 1.8; }
+.tool-page .result { border-color: #c8e5d8; background: #f2fbf6; }
