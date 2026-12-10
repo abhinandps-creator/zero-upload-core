@@ -92,7 +92,8 @@ if (/^\s*X-Robots-Tag:\s*index/i.test(read("_headers"))) {
 }
 if (!read("sw.js").match(/zeroupload-shell-v\d+/)) fail.push("Service worker cache version is missing");
 if (read("index.html").includes(">undefined</svg>")) fail.push("Homepage contains an undefined SVG icon");
-\nif (fail.length) {
+
+if (fail.length) {
   console.error("ZeroUpload validation failed:");
   fail.forEach(x => console.error(" - " + x));
   process.exit(1);
