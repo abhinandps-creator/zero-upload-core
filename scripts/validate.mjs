@@ -58,7 +58,41 @@ for (const file of ["llms.txt","llms-full.txt","scripts/seo-generator.mjs","scri
   if (!fs.existsSync(path.join(root,file))) fail.push("Missing SEO/GEO generator asset: " + file);
 }
 
-if (fail.length) {
+
+const canonicalTag = (html) => {
+  const tags = html.match(/<link\\b(?=[^>]*\\brel=["']canonical["'])[^>]*>/gi) || [];
+  return tags.map(tag => tag.match(/\\bhref=["']([^"']+)["']/i)?.[1]).filter(Boolean);
+};
+for (const tool of tools) {
+  const html = read(path.join(tool.slug, "index.html"));
+  const canonicals = canonicalTag(html);
+  const expected = "https://zeroupload.online/" + tool.slug + "/";
+  if (canonicals.length !== 1 || canonicals[0] !== expected) {
+    fail.push("Canonical must be unique and self-referencing: " + tool.slug);
+  }
+}
+const sitemapLocs = [...sitemap.matchAll(/<loc>([^<]+)<\\/loc>/g)].map(match => match[1].trim());
+if (new Set(sitemapLocs).size !== sitemapLocs.length) fail.push("Sitemap contains duplicate URLs");
+for (const loc of sitemapLocs) {
+  try {
+    const url = new URL(loc);
+    if (url.origin !== "https://zeroupload.online" || url.search || url.hash || !url.pathname.endsWith("/")) {
+      fail.push("Sitemap URL is not a clean canonical URL: " + loc);
+      continue;
+    }
+    const routeFile = url.pathname === "/" ? "index.html" : url.pathname.slice(1) + "index.html";
+    if (!fs.existsSync(path.join(root, routeFile))) fail.push("Sitemap points to a missing route: " + loc);
+  } catch {
+    fail.push("Sitemap contains an invalid URL: " + loc);
+  }
+}
+if (!/noindex[, ]+follow/i.test(read("404.html"))) fail.push("404 page must remain noindex");
+if (/^\\s*X-Robots-Tag:\\s*index/i.test(read("_headers"))) {
+  fail.push("Do not apply an indexable robots header globally; it can affect 404 responses");
+}
+if (!read("sw.js").match(/zeroupload-shell-v\\d+/)) fail.push("Service worker cache version is missing");
+if (read("index.html").includes(">undefined</svg>")) fail.push("Homepage contains an undefined SVG icon");
+\nif (fail.length) {
   console.error("ZeroUpload validation failed:");
   fail.forEach(x => console.error(" - " + x));
   process.exit(1);
