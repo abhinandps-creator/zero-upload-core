@@ -60,8 +60,8 @@ for (const file of ["llms.txt","llms-full.txt","scripts/seo-generator.mjs","scri
 
 
 const canonicalTag = (html) => {
-  const tags = html.match(/<link\\b(?=[^>]*\\brel=["']canonical["'])[^>]*>/gi) || [];
-  return tags.map(tag => tag.match(/\\bhref=["']([^"']+)["']/i)?.[1]).filter(Boolean);
+  const tags = html.match(/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*>/gi) || [];
+  return tags.map(tag => tag.match(/\bhref=["']([^"']+)["']/i)?.[1]).filter(Boolean);
 };
 for (const tool of tools) {
   const html = read(path.join(tool.slug, "index.html"));
@@ -71,7 +71,7 @@ for (const tool of tools) {
     fail.push("Canonical must be unique and self-referencing: " + tool.slug);
   }
 }
-const sitemapLocs = [...sitemap.matchAll(/<loc>([^<]+)<\\/loc>/g)].map(match => match[1].trim());
+const sitemapLocs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1].trim());
 if (new Set(sitemapLocs).size !== sitemapLocs.length) fail.push("Sitemap contains duplicate URLs");
 for (const loc of sitemapLocs) {
   try {
@@ -87,10 +87,10 @@ for (const loc of sitemapLocs) {
   }
 }
 if (!/noindex[, ]+follow/i.test(read("404.html"))) fail.push("404 page must remain noindex");
-if (/^\\s*X-Robots-Tag:\\s*index/i.test(read("_headers"))) {
+if (/^\s*X-Robots-Tag:\s*index/i.test(read("_headers"))) {
   fail.push("Do not apply an indexable robots header globally; it can affect 404 responses");
 }
-if (!read("sw.js").match(/zeroupload-shell-v\\d+/)) fail.push("Service worker cache version is missing");
+if (!read("sw.js").match(/zeroupload-shell-v\d+/)) fail.push("Service worker cache version is missing");
 if (read("index.html").includes(">undefined</svg>")) fail.push("Homepage contains an undefined SVG icon");
 \nif (fail.length) {
   console.error("ZeroUpload validation failed:");
