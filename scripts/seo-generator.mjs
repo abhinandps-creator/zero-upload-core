@@ -39,9 +39,7 @@ function schema(item,canonical){
  const category=item.category;
  const parent=CATEGORY_PATH[category]||"";
  return {"@context":"https://schema.org","@graph":[
-  {"@type":"WebApplication","@id":canonical+"#application",name:item.title,applicationCategory:"UtilitiesApplication",operatingSystem:"Modern web browser",isAccessibleForFree:true,offers:{"@type":"Offer",price:"0",priceCurrency:"USD"},description:item.description,url:canonical},
-  {"@type":"FAQPage","mainEntity":questions(item).map(([name,text])=>({"@type":"Question",name,acceptedAnswer:{"@type":"Answer",text}}))},
-  {"@type":"HowTo",name:"How to use "+item.title,step:["Open this tool page in a compatible browser.","Enter a value or choose a supported file.","Run the operation and inspect the result.","Copy or download the result and keep the original if needed."].map((text,i)=>({"@type":"HowToStep",position:i+1,name:["Open the tool","Provide input","Run and review","Save the result"][i],text}))},
+  {"@type":"SoftwareApplication","@id":canonical+"#application",name:item.title,applicationCategory:"UtilitiesApplication",operatingSystem:"Modern web browser",isAccessibleForFree:true,offers:{"@type":"Offer",price:"0",priceCurrency:"USD"},description:item.description,url:canonical},
   {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem",position:1,name:"Home",item:BASE+"/"},{"@type":"ListItem",position:2,name:category,item:BASE+"/"+parent+"/"},{"@type":"ListItem",position:3,name:item.title,item:canonical}]}
  ]};
 }
@@ -63,17 +61,7 @@ function head(item){
  '<script type="application/ld+json">'+JSON.stringify(schema(item,canonical))+'</script>'
  ].join("\n");
 }
-function content(item){
- const direct=answer(item);
- const how=item.slug==="heic-to-jpg"
- ? ["Choose a HEIC or HEIF still image from your device.","Allow the browser decoder to initialize when required.","Convert the still image to JPG and inspect its preview and dimensions.","Download the JPG and keep the original until you verify the result."]
- : ["Open this tool in a modern browser.","Enter the requested value or choose a supported file.","Run the tool and inspect the result and any warnings.","Copy or download the output and keep the original if needed."];
- const faq=questions(item).map(([q,a])=>'<div class="faq"><h3>'+esc(q)+'</h3><p>'+esc(a)+'</p></div>').join("");
- const table='<div class="comparison-wrap"><table class="comparison-table"><caption>Local browser processing and typical cloud processing</caption><thead><tr><th>Factor</th><th>ZeroUpload</th><th>Typical cloud service</th></tr></thead><tbody><tr><th>Privacy</th><td>Supported operation handles input in your browser.</td><td>Input is uploaded to a provider server for processing.</td></tr><tr><th>Speed</th><td>Depends on local device and browser resources.</td><td>Depends on upload speed, queues and server load.</td></tr><tr><th>File limits</th><td>Browser memory and tool-specific limits apply.</td><td>Provider upload and processing limits apply.</td></tr><tr><th>Account</th><td>No ZeroUpload account required.</td><td>Varies by provider.</td></tr><tr><th>Cost</th><td>Free to use.</td><td>Varies by provider.</td></tr></tbody></table></div>';
- const ad='<div class="ad-reserved ad-reserved--rectangle" aria-label="Reserved advertising space"><span>Advertising space</span></div>';
- const article='<article class="article geo-editorial" data-geo-generated><h2>Direct answer</h2><p class="direct-answer">'+esc(direct)+'</p>'+ad+'<h2>How to use '+esc(item.title)+'</h2><ol>'+how.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol><h2>Technical explanation</h2><p>'+esc(item.intro||item.description)+'</p><p>'+esc(direct)+'</p><h2>Privacy and browser processing</h2><p>The supported operation runs in browser-side JavaScript and browser APIs. ZeroUpload does not process your selected file through a file-upload API. The browser still requests the page, scripts, styles and any optional runtime libraries. Those network requests can disclose ordinary connection metadata to the relevant providers.</p><h2>Limitations and accuracy</h2><p>Browser compatibility, input characteristics and available memory affect results. This utility is not a substitute for professional review or advice. Keep source files and verify important output independently.</p><h2>Frequently asked questions</h2>'+faq+'<h2>Local browser tools compared with cloud tools</h2>'+table+'<h2>Related tools</h2><div class="related-tools">'+related(item).map(x=>'<a href="/'+x.slug+'/">'+esc(x.title)+'</a>').join("")+'</div></article>';
- return '<div class="ad-reserved ad-reserved--leaderboard" aria-label="Reserved advertising space"><span>Advertising space</span></div>'+article;
-}
+// Preserve hand-authored tool-page content; never append templated editorial blocks.
 function walk(dir){
  let files=[];
  for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
@@ -106,11 +94,7 @@ for(const file of walk(ROOT)){
   .replace(/<meta\s+name="twitter:description"[^>]*>/i,"")
   .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/i,"");
  html=html.replace(/<meta charset="[^"]+">/i,m=>m+"\n"+metadata);
- if(!html.includes("data-geo-generated")){
-  const articleMatch=html.match(/<article class="article">[\s\S]*?<\/article>/i);
-  if(articleMatch)html=html.replace(articleMatch[0],articleMatch[0]+content(item));
- }
- processed++;
+   processed++;
  if(html!==before){changed++;if(write)fs.writeFileSync(file,html);}
 }
 console.log(JSON.stringify({mode:write?"write":"check",processed,changed},null,2));
