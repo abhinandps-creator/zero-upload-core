@@ -34,7 +34,7 @@ The GitHub Actions workflow at `.github/workflows/deploy.yml` only validates Jav
 1. Sign in to the Cloudflare dashboard and open **Workers & Pages**.
 2. Select the existing Worker named **zeroupload**. This matches the existing public Worker address `zeroupload.helloabhinandpsblog.workers.dev` and the `name = "zeroupload"` value in `wrangler.toml`.
 3. Open **Settings → Builds → Connect** and authorize the Cloudflare GitHub integration if prompted.
-4. Select the repository **abhinandps-creator/zeroupload** and production branch **main**.
+4. Select the repository **abhinandps-creator/zero-upload-core** and production branch **main**.
 5. Set the root directory to the repository root. Leave the build command empty because this is a static site with no compile step. Set the deploy command to `npx wrangler deploy` (or keep Cloudflare's default).
 6. Save the settings. Pushes to `main` will then trigger Cloudflare Builds and publish the Worker. Check the build status in **Workers & Pages → zeroupload → Builds**.
 
