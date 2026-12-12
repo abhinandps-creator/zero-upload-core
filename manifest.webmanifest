@@ -1,1 +1,9 @@
-{"name":"ZeroUpload — Private Browser Tools","short_name":"ZeroUpload","start_url":"/","display":"standalone","background_color":"#ffffff","theme_color":"#315ce8","description":"Free browser-based file tools, developer utilities and calculators."}
+{
+  "name": "ZeroUpload — Private Browser Tools",
+  "short_name": "ZeroUpload",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f8fc",
+  "theme_color": "#5265f5",
+  "description": "Free browser-based file tools, developer utilities and calculators."
+}
