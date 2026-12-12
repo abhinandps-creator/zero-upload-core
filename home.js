@@ -9,6 +9,33 @@
   const directory = document.getElementById("tools");
   const year = document.getElementById("year");
   const cards = Array.from(document.querySelectorAll("[data-tool-card]"));
+
+  // Add consistent inline SVG illustrations to the category shortcuts.
+  const categoryIcons = {
+    "developer-tools": { bg:"#f0edff", color:"#7055d9", path:'<path d="m9 8-4 4 4 4m6-8 4 4-4 4M14 5l-4 14"/>' },
+    "calculators": { bg:"#e8f8f1", color:"#159879", path:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 7h6M9 12h.01M15 12h.01M9 16h.01M15 16h.01"/>' },
+    "image-converters": { bg:"#fff0e7", color:"#cf7842", path:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-5 3 3 3-4 5 6"/>' },
+    "image-compression": { bg:"#fff0e7", color:"#cf7842", path:'<path d="M12 3v18M3 12h18M5.5 5.5l13 13m0-13-13 13"/><circle cx="12" cy="12" r="8"/>' },
+    "image-resizing": { bg:"#fff0e7", color:"#cf7842", path:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M8 8h8v8H8z"/>' },
+    "image-editing": { bg:"#fff0e7", color:"#cf7842", path:'<path d="m4 20 4.5-1 10-10a2.8 2.8 0 0 0-4-4l-10 10L4 20Z"/><path d="m13 7 4 4"/>' },
+    "unit-converters": { bg:"#f2f5e9", color:"#81963a", path:'<path d="M4 7h16M4 17h16M8 4 4 7l4 3m8 4 4 3-4 3"/>' },
+    "data-converters": { bg:"#eaf5ff", color:"#3483c4", path:'<path d="M5 6h14M5 12h14M5 18h14"/><circle cx="8" cy="6" r="1.5" fill="currentColor"/><circle cx="15" cy="12" r="1.5" fill="currentColor"/><circle cx="10" cy="18" r="1.5" fill="currentColor"/>' },
+    "text-utilities": { bg:"#fff0f6", color:"#c45d8c", path:'<path d="M5 6h14M5 12h10M5 18h7"/><path d="M18 15v6m-3-3h6"/>' },
+    "time-converters": { bg:"#e9f8fa", color:"#168b99", path:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' }
+  };
+  document.querySelectorAll(".category-hub-links .card").forEach(card => {
+    if (card.querySelector(".hub-icon")) return;
+    const slug = (card.getAttribute("href") || "").split("/").filter(Boolean)[0] || "";
+    const icon = categoryIcons[slug];
+    if (!icon) return;
+    const holder = document.createElement("span");
+    holder.className = "hub-icon";
+    holder.style.setProperty("--hub-bg", icon.bg);
+    holder.style.setProperty("--hub-color", icon.color);
+    holder.setAttribute("aria-hidden", "true");
+    holder.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + icon.path + '</svg>';
+    card.prepend(holder);
+  });
   const groups = Array.from(document.querySelectorAll("[data-tool-group]"));
   const filters = Array.from(document.querySelectorAll("[data-category-filter]"));
   let activeCategory = "all";
