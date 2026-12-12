@@ -48,7 +48,7 @@
 
   if (year) year.textContent = String(new Date().getFullYear());
 
-  const total = cards.length;
+  // The directory cards are the single source of truth for all visible counts.\n  const total = cards.length;
   const count = document.getElementById("tool-count");
   if (count) count.textContent = String(total);
 
