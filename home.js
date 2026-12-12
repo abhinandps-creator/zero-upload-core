@@ -11,7 +11,7 @@
   const cards = Array.from(document.querySelectorAll("[data-tool-card]"));
 
   // Add consistent inline SVG illustrations to the category shortcuts.
-  const categoryIcons = {
+  const hubCategoryIcons = {
     "developer-tools": { bg:"#f0edff", color:"#7055d9", path:'<path d="m9 8-4 4 4 4m6-8 4 4-4 4M14 5l-4 14"/>' },
     "calculators": { bg:"#e8f8f1", color:"#159879", path:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 7h6M9 12h.01M15 12h.01M9 16h.01M15 16h.01"/>' },
     "image-converters": { bg:"#fff0e7", color:"#cf7842", path:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-5 3 3 3-4 5 6"/>' },
@@ -26,7 +26,7 @@
   document.querySelectorAll(".category-hub-links .card").forEach(card => {
     if (card.querySelector(".hub-icon")) return;
     const slug = (card.getAttribute("href") || "").split("/").filter(Boolean)[0] || "";
-    const icon = categoryIcons[slug];
+    const icon = hubCategoryIcons[slug];
     if (!icon) return;
     const holder = document.createElement("span");
     holder.className = "hub-icon";
