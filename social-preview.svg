@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#101a34"/><stop offset=".6" stop-color="#202e5a"/><stop offset="1" stop-color="#344b80"/></linearGradient><linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#6575ff"/><stop offset=".55" stop-color="#8d70f0"/><stop offset="1" stop-color="#32cdb6"/></linearGradient><filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22"/></filter></defs>
+<rect width="1200" height="630" fill="#f5f7ff"/><circle cx="1000" cy="80" r="300" fill="#dfe5ff"/><circle cx="160" cy="570" r="260" fill="#dff7f1"/>
+<rect x="46" y="42" width="1108" height="546" rx="38" fill="url(#bg)"/>
+<circle cx="945" cy="170" r="190" fill="#6378ff" opacity=".18" filter="url(#shadow)"/>
+<circle cx="1010" cy="460" r="200" fill="#31cdb4" opacity=".12" filter="url(#shadow)"/>
+<rect x="95" y="93" width="64" height="64" rx="20" fill="url(#accent)"/><path d="M112 113h30M112 125h21M112 137h30" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="145" cy="125" r="5" fill="#6ff0ce"/>
+<text x="178" y="138" font-family="Arial,sans-serif" font-size="38" font-weight="800" fill="#fff">ZeroUpload</text>
+<rect x="96" y="212" width="250" height="34" rx="17" fill="#ffffff16" stroke="#ffffff35"/><circle cx="115" cy="229" r="5" fill="#54e4c2"/><text x="132" y="235" font-family="Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="2" fill="#c7d5ff">PRIVATE BY DESIGN</text>
+<text x="96" y="330" font-family="Arial,sans-serif" font-size="68" font-weight="800" letter-spacing="-3" fill="#fff">Useful tools.</text><text x="96" y="410" font-family="Arial,sans-serif" font-size="68" font-weight="800" letter-spacing="-3" fill="url(#accent)">Zero upload fuss.</text>
+<text x="100" y="466" font-family="Arial,sans-serif" font-size="22" fill="#c2cde5">Converters, developer utilities and calculators — right in your browser.</text>
+<g transform="translate(825 205)"><rect width="240" height="245" rx="28" fill="#ffffff12" stroke="#ffffff35"/><rect x="24" y="24" width="192" height="197" rx="18" fill="#f7f8ff"/><rect x="44" y="46" width="74" height="74" rx="14" fill="#e8ebff"/><path d="M58 65h46M58 80h32M58 95h46" stroke="#5969e9" stroke-width="6" stroke-linecap="round"/><rect x="133" y="48" width="64" height="10" rx="5" fill="#cbd2e7"/><rect x="133" y="68" width="48" height="8" rx="4" fill="#e0e4f0"/><rect x="44" y="140" width="152" height="12" rx="6" fill="#e1e5f0"/><rect x="44" y="162" width="118" height="12" rx="6" fill="#e1e5f0"/><rect x="44" y="190" width="100" height="13" rx="6.5" fill="url(#accent)"/></g>
+<text x="96" y="540" font-family="Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="1.2" fill="#9eadd0">74+ FREE BROWSER TOOLS  ·  NO ACCOUNT REQUIRED</text>
+</svg>
