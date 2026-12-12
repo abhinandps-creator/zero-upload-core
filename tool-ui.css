@@ -527,3 +527,17 @@
 .tool-page .tool-article h2 { letter-spacing: -.035em; }
 .tool-page .tool-article p, .tool-page .tool-article li { line-height: 1.8; }
 .tool-page .result { border-color: #c8e5d8; background: #f2fbf6; }
+
+/* Fresh component styling shared by the interactive tool workspaces. */
+.tool-page{background:radial-gradient(ellipse at 82% 0%,rgba(103,119,255,.08),transparent 26%),#f7f8fc}
+.tool-page .intro{position:relative}
+.tool-page .intro h1{background:linear-gradient(100deg,#17233d 0%,#4756cf 85%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.tool-page .panel{border-radius:23px;background:linear-gradient(180deg,#fff 0%,#fdfdff 100%);box-shadow:0 20px 52px rgba(25,43,90,.065)}
+.tool-page .tool-aside .side{border-radius:17px;background:linear-gradient(145deg,#fff,#f8f9ff)}
+.tool-page .drop-zone{border:2px dashed #c7d0ed;border-radius:19px;background:linear-gradient(135deg,#f7f8ff,#f3fbfa)}
+.tool-page .drop-zone:hover,.tool-page .drop-zone.is-dragging,.tool-page .drop-zone:focus-within{border-color:#6977ef;background:#eef1ff}
+.tool-page .drop-zone__icon{width:48px;height:48px;border-radius:15px;background:#e9ebff;color:#5867eb}
+.tool-page .btn{border-radius:12px;background:linear-gradient(135deg,#5b6cf4,#4755dc);box-shadow:0 8px 18px rgba(82,101,245,.16)}
+.tool-page .btn:hover:not(:disabled){background:linear-gradient(135deg,#4d5eea,#3f4ed0);box-shadow:0 12px 23px rgba(82,101,245,.23)}
+.tool-page .btn.secondary{border:1px solid #e1e5f1;background:#f1f3ff;color:#4d5bd5;box-shadow:none}
+.tool-page .tool-article h2{color:#202d4b}
