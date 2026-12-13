@@ -93,6 +93,43 @@ if (/^\s*X-Robots-Tag:\s*index/i.test(read("_headers"))) {
 if (!read("sw.js").match(/zeroupload-shell-v\d+/)) fail.push("Service worker cache version is missing");
 if (read("index.html").includes(">undefined</svg>")) fail.push("Homepage contains an undefined SVG icon");
 
+
+const allHtmlRoutes = [];
+function walkHtml(dir, prefix = "") {
+  for (const entry of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
+    if ([".git", ".github", "node_modules", "scripts"].includes(entry.name)) continue;
+    const rel = prefix ? prefix + "/" + entry.name : entry.name;
+    const abs = path.join(root, dir, entry.name);
+    if (entry.isDirectory()) walkHtml(rel);
+    else if (entry.isFile() && entry.name === "index.html") {
+      allHtmlRoutes.push(rel === "index.html" ? "https://zeroupload.online/" : "https://zeroupload.online/" + rel.replace(/\\/index\\.html$/, "") + "/");
+    }
+  }
+}
+walkHtml("");
+const sitemapSet = new Set(sitemapLocs);
+for (const route of allHtmlRoutes) {
+  if (!sitemapSet.has(route)) fail.push("Published HTML route missing from sitemap: " + route);
+}
+for (const loc of sitemapLocs) {
+  const pathname = new URL(loc).pathname;
+  const file = pathname === "/" ? "index.html" : pathname.slice(1) + "index.html";
+  const html = read(file);
+  const canonicals = canonicalTag(html);
+  if (canonicals.length !== 1 || canonicals[0] !== loc) {
+    fail.push("Sitemap page must have exactly one self-referencing canonical: " + loc);
+  }
+  if (/<meta\\b(?=[^>]*\\bname=["']robots["'])[^>]*\\bcontent=["'][^"']*noindex/i.test(html)) {
+    fail.push("Noindex page must not be included in sitemap: " + loc);
+  }
+}
+if (!/^<\\?xml version=["']1\\.0["'] encoding=["']UTF-8["']\\?>/i.test(sitemap.trim())) {
+  fail.push("Sitemap must begin with a UTF-8 XML declaration");
+}
+if (!sitemap.includes("<urlset") || !sitemap.includes("</urlset>")) {
+  fail.push("Sitemap must contain a complete urlset document");
+}
+
 if (fail.length) {
   console.error("ZeroUpload validation failed:");
   fail.forEach(x => console.error(" - " + x));
