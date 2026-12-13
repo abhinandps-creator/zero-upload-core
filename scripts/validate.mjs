@@ -102,7 +102,7 @@ function walkHtml(dir, prefix = "") {
     const abs = path.join(root, dir, entry.name);
     if (entry.isDirectory()) walkHtml(rel);
     else if (entry.isFile() && entry.name === "index.html") {
-      allHtmlRoutes.push(rel === "index.html" ? "https://zeroupload.online/" : "https://zeroupload.online/" + rel.replace(/\\/index\\.html$/, "") + "/");
+      allHtmlRoutes.push(rel === "index.html" ? "https://zeroupload.online/" : "https://zeroupload.online/" + rel.replace(/\/index\.html$/, "") + "/");
     }
   }
 }
@@ -119,11 +119,11 @@ for (const loc of sitemapLocs) {
   if (canonicals.length !== 1 || canonicals[0] !== loc) {
     fail.push("Sitemap page must have exactly one self-referencing canonical: " + loc);
   }
-  if (/<meta\\b(?=[^>]*\\bname=["']robots["'])[^>]*\\bcontent=["'][^"']*noindex/i.test(html)) {
+  if (/<meta\b(?=[^>]*\bname=["']robots["'])[^>]*\bcontent=["'][^"']*noindex/i.test(html)) {
     fail.push("Noindex page must not be included in sitemap: " + loc);
   }
 }
-if (!/^<\\?xml version=["']1\\.0["'] encoding=["']UTF-8["']\\?>/i.test(sitemap.trim())) {
+if (!/^<\?xml version=["']1\.0["'] encoding=["']UTF-8["']\?>/i.test(sitemap.trim())) {
   fail.push("Sitemap must begin with a UTF-8 XML declaration");
 }
 if (!sitemap.includes("<urlset") || !sitemap.includes("</urlset>")) {
