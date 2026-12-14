@@ -149,7 +149,7 @@ for (const tool of editorialRoutes) {
   const guideStart = html.indexOf('<section class="tool-guide"');
   const guideEnd = html.indexOf("</section>", guideStart);
   const guide = guideStart >= 0 && guideEnd >= 0 ? html.slice(guideStart, guideEnd) : "";
-  const words = guide.replace(/<[^>]*>/g, " ").replace(/&[a-z]+;/gi, " ").split(/\\s+/).filter(Boolean).length;
+  const words = guide.replace(/<[^>]*>/g, " ").replace(/&[a-z]+;/gi, " ").split(/\s+/).filter(Boolean).length;
   if (words < 250) fail.push("Educational section is too short: " + tool.slug + " (" + words + " words)");
 }
 const homepageSeo = read("index.html");
