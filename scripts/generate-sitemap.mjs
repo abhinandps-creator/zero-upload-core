@@ -7,7 +7,7 @@ const ROOT=process.cwd();
 const BASE="https://zeroupload.online";
 const SKIP=new Set([".git",".github","node_modules","scripts"]);
 const PRIORITY=new Map([["index.html","1.0"],["developer-tools/index.html","0.8"],["calculators/index.html","0.8"]]);
-const REQUIRED=["about/index.html","contact/index.html","privacy/index.html","terms/index.html"];
+const REQUIRED=["about/index.html","contact/index.html","privacy/index.html","terms/index.html"];\nconst EXPECTED_TOOLS=JSON.parse(fs.readFileSync(path.join(ROOT,"tools.json"),"utf8")).filter(item=>item.type!=="hub").map(item=>item.slug);
 const errors=[];
 function walk(dir){
  const files=[];
@@ -26,7 +26,7 @@ function route(file){
 }
 const files=walk(ROOT);
 for(const required of REQUIRED)if(!fs.existsSync(path.join(ROOT,required)))errors.push("Required legal/contact route missing: "+required);
-const urls=files.map(file=>{
+const discovered=files.map(file=>{
  const rel=path.relative(ROOT,file).split(path.sep).join("/");
  const html=fs.readFileSync(file,"utf8");
  if(/<meta\b(?=[^>]*\bname=["']robots["'])[^>]*\bcontent=["'][^"']*noindex/i.test(html))return null;
@@ -35,7 +35,7 @@ const urls=files.map(file=>{
  if(canonical&&canonical!==expected)errors.push("Canonical mismatch for "+rel+": "+canonical);
  if(!canonical)errors.push("Missing canonical for "+rel);
  return {loc:expected,lastmod:fs.statSync(file).mtime.toISOString().slice(0,10),priority:PRIORITY.get(rel)||"0.6"};
-}).filter(Boolean).sort((a,b)=>a.loc.localeCompare(b.loc));
+}).filter(Boolean);\nconst routeSet=new Set(discovered.map(item=>new URL(item.loc).pathname));\nfor(const slug of EXPECTED_TOOLS)if(!routeSet.has("/"+slug+"/"))errors.push("Tool route missing from sitemap generation: "+slug);\nfor(const required of ["about","contact","privacy","terms"])if(!routeSet.has("/"+required+"/"))errors.push("Required information route missing from sitemap generation: "+required);\nconst urls=discovered.sort((a,b)=>a.loc.localeCompare(b.loc));
 const unique=new Set(urls.map(u=>u.loc));
 if(unique.size!==urls.length)errors.push("Duplicate sitemap URLs detected");
 if(errors.length){console.error(errors.join("\n"));process.exit(1);}
