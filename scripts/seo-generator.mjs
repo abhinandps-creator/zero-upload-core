@@ -15,11 +15,11 @@ function guideFor(item){return content[item.slug]||[item.description,item.intro]
 function questions(item){
  const [guide,use]=guideFor(item);
  return [
-  ["How do I use "+item.title+"?", "Enter or select the input described above the tool, run the operation if needed, and review the result before copying or downloading it."],
+  ["How do I use "+item.title+"?", "Enter or select the input described on this page, run the operation if needed, and review the result before copying or downloading it."],
   ["What is "+item.title+" useful for?", use],
-  ["Is my input uploaded to ZeroUpload?", "The supported operation is processed in your browser. The site still loads pages, scripts and styles over the network, and hosting or third-party resource providers may receive normal connection metadata."],
+  ["Is my input uploaded to ZeroUpload?", "The supported operation is processed in your browser. The website still loads its pages, scripts and styles over the network, and hosting or third-party resource providers may receive ordinary connection metadata."],
   ["Does it work on mobile devices?", "It works on compatible modern mobile browsers. Large images or long text can require more memory, and browser feature support varies by device."],
-  ["Are the results guaranteed to be accepted everywhere?", "No. Formats, rounding, browser behavior and external submission rules can differ. Review the output and check the receiving service's requirements."]
+  ["Are the results guaranteed to be accepted everywhere?", "No. Browser behavior, input quality, formats, rounding and external submission rules can differ. Review outputs and check the receiving service's requirements."]
  ];
 }
 function jsonLd(item,canonical,faq){
