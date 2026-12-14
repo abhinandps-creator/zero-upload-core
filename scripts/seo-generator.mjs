@@ -7,61 +7,52 @@ const ROOT=process.cwd();
 const BASE="https://zeroupload.online";
 const catalog=JSON.parse(fs.readFileSync(path.join(ROOT,"tools.json"),"utf8"));
 const CATEGORY_PATH={"Image conversion":"image-converters","Image compression":"image-compression","Image resizing":"image-resizing","Image editing":"image-editing","Developer tools":"developer-tools","Calculators":"calculators","Unit conversion":"unit-converters","Data conversion":"data-converters","Text utilities":"text-utilities","Time conversion":"time-converters"};
-const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const esc=s=>String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 const compact=s=>String(s||"").replace(/\s+/g," ").trim();
-
-function findRecord(file){
- const rel=path.relative(ROOT,file).split(path.sep).join("/");
- return catalog.find(x=>rel===x.slug+"/index.html" && x.type!=="hub");
-}
-function answer(item){
- const known={
- "heic-to-jpg":"Convert a selected HEIC or HEIF still image to JPEG in your browser. Decoding support depends on your browser and the available decoder. JPEG does not preserve transparency, and you should inspect the downloaded image before using it.",
- "sq-ft-to-cents":"Convert square feet to land cents by dividing the area by 435.6. One land cent is 435.6 square feet. This arithmetic conversion does not establish surveyed plot boundaries or legal area.",
- "cm-to-inches":"Convert centimetres to inches by dividing by 2.54. One inch is exactly 2.54 centimetres.",
- "inches-to-cm":"Convert inches to centimetres by multiplying by 2.54. One inch is exactly 2.54 centimetres.",
- "kg-to-lbs":"Convert kilograms to pounds by multiplying by approximately 2.20462262185.",
- "lbs-to-kg":"Convert pounds to kilograms by dividing by approximately 2.20462262185."
- };
- return known[item.slug]||compact(item.description)+" The supported operation runs in your browser; browser support and device resources can affect the result.";
-}
+const content=JSON.parse(fs.readFileSync(path.join(ROOT,"scripts/tool-content.json"),"utf8"));
+const q=(s)=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function guideFor(item){return content[item.slug]||[item.description,item.intro];}
 function questions(item){
+ const [guide,use]=guideFor(item);
  return [
- ["Is this tool free?","Yes. This ZeroUpload tool is free to use and does not require a ZeroUpload account."],
- ["Is my input uploaded?","The supported operation is handled in your browser. Visiting the site still downloads page assets, and public runtime libraries may make their own requests."],
- ["Can I use it on a phone?","It works on compatible modern mobile browsers. Large images and files can require substantial device memory."],
- ["Are results guaranteed?","No. Browser features, input characteristics and device limits affect results. Check important outputs and keep the original."],
- ["Does it need an account?","No ZeroUpload account is required."]
+  ["How do I use "+item.title+"?", "Enter or select the input described on this page, run the operation if needed, and review the result before copying or downloading it."],
+  ["What is "+item.title+" useful for?", use],
+  ["Is my input uploaded to ZeroUpload?", "The supported operation is processed in your browser. The website still loads its pages, scripts and styles over the network, and hosting or third-party resource providers may receive ordinary connection metadata."],
+  ["Does it work on mobile devices?", "It works on compatible modern mobile browsers. Large images or long text can require more memory, and browser feature support varies by device."],
+  ["Are the results guaranteed to be accepted everywhere?", "No. Browser behavior, input quality, formats, rounding and external submission rules can differ. Review outputs and check the receiving service's requirements."]
  ];
 }
-function related(item){return catalog.filter(x=>x.slug!==item.slug&&x.category===item.category&&x.type!=="hub").slice(0,6);}
-function schema(item,canonical){
- const category=item.category;
- const parent=CATEGORY_PATH[category]||"";
+function jsonLd(item,canonical,faq){
+ const parent=CATEGORY_PATH[item.category]||"";
  return {"@context":"https://schema.org","@graph":[
   {"@type":"SoftwareApplication","@id":canonical+"#application",name:item.title,applicationCategory:"UtilitiesApplication",operatingSystem:"Modern web browser",isAccessibleForFree:true,offers:{"@type":"Offer",price:"0",priceCurrency:"USD"},description:item.description,url:canonical},
-  {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem",position:1,name:"Home",item:BASE+"/"},{"@type":"ListItem",position:2,name:category,item:BASE+"/"+parent+"/"},{"@type":"ListItem",position:3,name:item.title,item:canonical}]}
+  {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem",position:1,name:"Home",item:BASE+"/"},{"@type":"ListItem",position:2,name:item.category,item:BASE+"/"+parent+"/"},{"@type":"ListItem",position:3,name:item.title,item:canonical}]},
+  {"@type":"FAQPage","mainEntity":faq.map(([name,answer])=>({"@type":"Question",name,acceptedAnswer:{"@type":"Answer",text:answer}}))}
  ]};
 }
-function head(item){
+function metaHead(item,faq){
  const canonical=BASE+"/"+item.slug+"/";
- const title=compact(item.title+" | ZeroUpload").slice(0,59);
- const description=compact(item.description).slice(0,154).replace(/[\s,;:.!?-]+$/,"");
- return [
- "<title>"+esc(title)+"</title>",
- '<meta name="description" content="'+esc(description)+'">',
- '<link rel="canonical" href="'+canonical+'">',
- '<meta property="og:type" content="website">',
- '<meta property="og:title" content="'+esc(title)+'">',
- '<meta property="og:description" content="'+esc(description)+'">',
- '<meta property="og:url" content="'+canonical+'">',
- '<meta name="twitter:card" content="summary">',
- '<meta name="twitter:title" content="'+esc(title)+'">',
- '<meta name="twitter:description" content="'+esc(description)+'">',
- '<script type="application/ld+json">'+JSON.stringify(schema(item,canonical))+'</script>'
- ].join("\n");
+ const title=compact(item.title+" | ZeroUpload").slice(0,60);
+ const description=compact(item.description).slice(0,155).replace(/[\s,;:.!?-]+$/,"");
+ return ["<title>"+q(title)+"</title>",'<meta name="description" content="'+q(description)+'">','<link rel="canonical" href="'+canonical+'">','<meta property="og:type" content="website">','<meta property="og:title" content="'+q(title)+'">','<meta property="og:description" content="'+q(description)+'">','<meta property="og:url" content="'+canonical+'">','<meta name="twitter:card" content="summary">','<meta name="twitter:title" content="'+q(title)+'">','<meta name="twitter:description" content="'+q(description)+'">','<script type="application/ld+json">'+JSON.stringify(jsonLd(item,canonical,faq))+'</script>'].join("\n");
 }
-// Preserve hand-authored tool-page content; never append templated editorial blocks.
+function replaceOne(html,regex,replacement){
+ if(regex.test(html))return html.replace(regex,replacement);
+ return html;
+}
+function makeEditorial(item,faq){
+ const [guide,use]=guideFor(item);
+ const title=item.title;
+ const steps=[
+  "Read the supported input types and any size or browser requirements shown in the tool.",
+  "Enter your value or choose a file from your device. Check that the selected input is the one you intend to process.",
+  "Run the tool or review the live result. For converters, check the output unit or format; for image tools, inspect dimensions and visual quality.",
+  "Copy or download the result, then compare important outputs with the original or the receiving service's requirements."
+ ];
+ const escapedFaq=faq.map(([question,answer])=>'<div class="faq"><h3>'+q(question)+'</h3><p>'+q(answer)+'</p></div>').join("\n");
+ const related=catalog.filter(x=>x.slug!==item.slug&&x.type!=="hub"&&x.category===item.category).slice(0,5);
+ return '<section class="tool-guide" aria-labelledby="tool-guide-heading"><h2 id="tool-guide-heading">How '+q(title)+' works</h2><p>'+q(guide)+'</p><h3>Step-by-step instructions</h3><ol>'+steps.map(s=>'<li>'+q(s)+'</li>').join("")+'</ol><h3>Practical examples and use cases</h3><p>'+q(use)+'</p><h3>Privacy and processing</h3><p>ZeroUpload performs this tool operation in your browser; selected files and entered values are not sent to a ZeroUpload file-processing server. Your browser still downloads this page and its assets, and the hosting provider or any external library may receive ordinary technical connection information. Browser support and device memory can affect the experience.</p><h3>Limitations and checking results</h3><p>'+q(item.intro)+' Keep the original input and verify important outputs before using them for official forms, financial decisions, production systems or other consequential tasks.</p>'+(related.length?'<h3>Related '+q(item.category.toLowerCase())+' tools</h3><ul>'+related.map(x=>'<li><a href="/'+q(x.slug)+'/">'+q(x.title)+'</a></li>').join("")+'</ul>':'')+'<h2>Frequently asked questions</h2>'+escapedFaq+'</section>';
+}
 function walk(dir){
  let files=[];
  for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
@@ -74,14 +65,18 @@ function walk(dir){
 }
 const write=process.argv.includes("--write"),check=process.argv.includes("--check");
 if(write===check){console.error("Choose --check or --write");process.exit(2);}
-let processed=0,changed=0;
+let processed=0,changed=0,missing=0;
 for(const file of walk(ROOT)){
- const item=findRecord(file);if(!item)continue;
+ const rel=path.relative(ROOT,file).split(path.sep).join("/");
+ const item=catalog.find(x=>rel===x.slug+"/index.html"&&x.type!=="hub");
+ if(!item)continue;
  const before=fs.readFileSync(file,"utf8");
+ if(before.includes("data-geo-enhancement")){processed++;continue;}
+ const faq=questions(item);
+ const metadata=metaHead(item,faq);
+ const editorial=makeEditorial(item,faq);
  let html=before;
- // Preserve explicitly authored pages with their own verified copy and matching structured data.
- if(html.includes("data-geo-enhancement")){processed++;continue;}
- const metadata=head(item);
+ // Replace previously generated SEO payload and remove duplicate head metadata.
  html=html.replace(/<title>[\s\S]*?<\/title>/i,"")
   .replace(/<meta\s+name="description"[^>]*>/i,"")
   .replace(/<link\s+rel="canonical"[^>]*>/i,"")
@@ -94,7 +89,11 @@ for(const file of walk(ROOT)){
   .replace(/<meta\s+name="twitter:description"[^>]*>/i,"")
   .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/i,"");
  html=html.replace(/<meta charset="[^"]+">/i,m=>m+"\n"+metadata);
-   processed++;
+ // Replace the short, duplicated article for catalog tools while preserving the interactive widget.
+ const articlePattern=/<article class="article">[\s\S]*?<\/article>/i;
+ if(articlePattern.test(html))html=html.replace(articlePattern,'<article class="article">'+editorial+'</article>');
+ else missing++;
+ processed++;
  if(html!==before){changed++;if(write)fs.writeFileSync(file,html);}
 }
-console.log(JSON.stringify({mode:write?"write":"check",processed,changed},null,2));
+console.log(JSON.stringify({mode:write?"write":"check",processed,changed,missingContent:missing,catalogTools:catalog.filter(x=>x.type!=="hub").length},null,2));

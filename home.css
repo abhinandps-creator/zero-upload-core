@@ -130,3 +130,32 @@
 @media(max-width:1000px){.home-page .home-hero__inner{grid-template-columns:minmax(0,1fr) minmax(300px,.8fr);gap:35px}.home-page .category-hub-links .grid{grid-template-columns:repeat(3,minmax(0,1fr))}.home-page .tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-page .how-band__inner{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.home-page .wrap{width:min(100% - 32px,1200px)}.home-page .top{height:auto;min-height:68px}.home-page .top .wrap{flex-wrap:wrap;padding:13px 0}.home-page nav{width:100%;overflow-x:auto;padding:2px 0 4px}.home-page nav a{flex:0 0 auto;padding:8px 11px;font-size:11px}.home-page .home-hero{padding-top:55px}.home-page .home-hero__inner{grid-template-columns:1fr;gap:22px}.home-page .home-hero__copy{padding-bottom:0}.home-page .home-hero h1{font-size:clamp(46px,12vw,64px)}.home-page .hero-lead{font-size:14px}.home-page .privacy-card{min-height:0;padding:25px;border-radius:23px}.home-page .privacy-card h2{font-size:22px}.home-page .hero-metrics{margin-top:28px}.home-page .hero-metrics div{min-width:33.33%;padding:17px 12px 17px 0}.home-page .hero-metrics strong{font-size:14px}.home-page .hero-metrics span{font-size:9px}.home-page .category-hub-links{padding-top:48px}.home-page .category-hub-links .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.home-page .category-hub-links .card{min-height:135px;padding:14px}.home-page .directory-section{padding-top:48px;padding-bottom:55px}.home-page .directory-heading{align-items:flex-start;flex-direction:column}.home-page .directory-section .directory-heading h2{font-size:36px}.home-page .directory-filters{gap:6px}.home-page .filter-chip{font-size:9px;padding:7px 9px}.home-page .tool-grid{grid-template-columns:1fr;gap:9px}.home-page .tool-card{min-height:0;padding:15px}.home-page .how-band{padding:50px 0}.home-page .how-band__inner{grid-template-columns:1fr;gap:15px}.home-page .how-step{padding-top:3px}.home-page .closing-section{align-items:flex-start;flex-direction:column;padding-top:50px;padding-bottom:55px}.home-page .closing-section h2{font-size:31px}.home-page .home-footer .foot{grid-template-columns:1fr;gap:22px}.home-page .home-footer .links{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.home-page *,.home-page *:before,.home-page *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+/* Homepage editorial sections */
+.home-trust,.home-faq{padding-block:clamp(46px,6vw,76px)}
+.home-trust__heading{max-width:720px;margin:0 auto 30px;text-align:center}
+.home-trust__heading h2{margin:12px 0;color:#17223b;font-size:clamp(30px,4vw,42px);font-weight:850;letter-spacing:-.055em}
+.home-trust__heading>p{margin:0;color:#68748b;font-size:15px;line-height:1.75}
+.home-trust__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.home-trust__item{padding:23px;border:1px solid #e6eaf2;border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(34,48,91,.035)}
+.home-trust__item>span{display:grid;place-items:center;width:39px;height:39px;margin-bottom:16px;border-radius:12px;background:#eef0ff;color:#5265f5;font-size:24px;font-weight:800}
+.home-trust__item h3{margin:0 0 8px;color:#17223b;font-size:16px}
+.home-trust__item p{margin:0;color:#68748b;font-size:13px;line-height:1.7}
+.home-trust__note{max-width:900px;margin:22px auto 0;color:#7a859b;font-size:12px;line-height:1.7;text-align:center}
+.home-faq__list{max-width:900px;margin:0 auto;border-top:1px solid #e3e8f1}
+.home-faq__list details{padding:20px 4px;border-bottom:1px solid #e3e8f1}
+.home-faq__list summary{color:#17223b;font-size:15px;font-weight:750;cursor:pointer;list-style:none}
+.home-faq__list summary::-webkit-details-marker{display:none}
+.home-faq__list summary:after{float:right;content:"+";color:#5265f5;font-size:20px;line-height:1}
+.home-faq__list details[open] summary:after{content:"−"}
+.home-faq__list details p{max-width:780px;margin:12px 0 0;color:#68748b;font-size:14px;line-height:1.75}
+.home-faq__list a{color:#4658db}
+.tool-guide{margin-top:32px}
+.tool-guide h2{margin-top:28px}
+.tool-guide h3{margin:22px 0 9px}
+.tool-guide p,.tool-guide li{line-height:1.8}
+.tool-guide li{margin:6px 0}
+.tool-guide ul{padding-left:22px}
+@media(max-width:900px){.home-trust__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.home-trust__grid{grid-template-columns:1fr}.home-trust__item{padding:19px}.home-trust__heading{text-align:left}}

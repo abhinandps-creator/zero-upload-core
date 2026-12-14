@@ -130,6 +130,33 @@ if (!sitemap.includes("<urlset") || !sitemap.includes("</urlset>")) {
   fail.push("Sitemap must contain a complete urlset document");
 }
 
+
+const requiredInfoRoutes = ["about", "contact", "privacy", "terms"];
+for (const slug of requiredInfoRoutes) {
+  const file = slug + "/index.html";
+  if (!fs.existsSync(path.join(root, file))) fail.push("Missing required information page: " + file);
+  else {
+    const html = read(file);
+    if (!html.includes("<h1>")) fail.push("Missing H1 on information page: " + slug);
+    if (!html.includes('rel="canonical"')) fail.push("Missing canonical on information page: " + slug);
+  }
+}
+const editorialRoutes = tools.filter(tool => tool.type !== "hub");
+for (const tool of editorialRoutes) {
+  const html = read(tool.slug + "/index.html");
+  if (!html.includes('id="tool-guide-heading"')) fail.push("Missing unique educational guide: " + tool.slug);
+  if (!html.includes('"@type":"FAQPage"') && !html.includes('"@type": "FAQPage"')) fail.push("Missing FAQPage JSON-LD: " + tool.slug);
+  const guideStart = html.indexOf('<section class="tool-guide"');
+  const guideEnd = html.indexOf("</section>", guideStart);
+  const guide = guideStart >= 0 && guideEnd >= 0 ? html.slice(guideStart, guideEnd) : "";
+  const words = guide.replace(/<[^>]*>/g, " ").replace(/&[a-z]+;/gi, " ").split(/\s+/).filter(Boolean).length;
+  if (words < 250) fail.push("Educational section is too short: " + tool.slug + " (" + words + " words)");
+}
+const homepageSeo = read("index.html");
+for (const marker of ['id="why-zero-upload"', 'id="home-faq-title"', '"@type":"FAQPage"']) {
+  if (!homepageSeo.includes(marker)) fail.push("Homepage is missing trust/FAQ section marker: " + marker);
+}
+
 if (fail.length) {
   console.error("ZeroUpload validation failed:");
   fail.forEach(x => console.error(" - " + x));
