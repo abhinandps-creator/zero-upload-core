@@ -156,7 +156,8 @@ const homepageSeo = read("index.html");
 for (const marker of ['id="why-zero-upload"', 'id="home-faq-title"', '"@type":"FAQPage"']) {
   if (!homepageSeo.includes(marker)) fail.push("Homepage is missing trust/FAQ section marker: " + marker);
 }
-\nif (fail.length) {
+
+if (fail.length) {
   console.error("ZeroUpload validation failed:");
   fail.forEach(x => console.error(" - " + x));
   process.exit(1);
