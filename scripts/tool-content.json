@@ -1,0 +1,202 @@
+{
+  "webp-to-png": [
+    "Convert a WEBP image to a PNG copy for broader compatibility or lossless image storage. WEBP can contain transparent pixels and PNG can preserve that transparency. A format conversion does not restore detail lost during earlier compression. Compare the output with the source before replacing it.",
+    "A designer may need PNG for an editor that does not accept WEBP. A website owner may also be preparing artwork for an application with a restricted format list. Check transparency, dimensions and colors after conversion."
+  ],
+  "webp-to-jpg": [
+    "Create a JPEG copy of a WEBP image. JPEG is widely accepted by forms and older applications, but it cannot store transparency. Transparent areas are composited onto a background. Inspect edges and colors before using the result, and remember that changing formats does not increase source resolution.",
+    "Use this converter when a portal only accepts JPG, when preparing a photo for email, or when sharing with an application that cannot display WEBP. For transparent logos or icons, PNG may be a better output format."
+  ],
+  "heic-to-jpg": [
+    "Convert a HEIC or HEIF still image to JPEG when your browser can decode the source. This tool relies on native browser decoding, so support depends on browser and operating system. JPEG cannot retain transparency or every feature of HEIC. If decoding is unavailable, the tool reports the limitation instead of uploading the file.",
+    "A typical use is preparing a phone photo for a web form, document or sharing service that requests JPG. Keep the original HEIC as an archive copy, particularly when image quality or metadata matters."
+  ],
+  "png-to-jpg": [
+    "Convert a PNG image to JPEG when a smaller photo file or broader compatibility is needed. JPEG is lossy and does not support transparency, so transparent pixels are composited onto white. Review text, edges and fine detail in the exported image. Repeated JPEG encoding can reduce quality further.",
+    "Use this for forms, profile images and email attachments when a service only accepts JPG. Keep PNG for logos, screenshots and crisp graphics that need transparency."
+  ],
+  "png-to-webp": [
+    "Create a WEBP version of a PNG. WEBP supports transparency and may be smaller than PNG depending on image complexity and encoder settings. Compare the result visually before replacing a source image, especially where text, gradients or sharp edges matter.",
+    "Website owners often use WEBP to reduce image transfer size. It is also useful for graphics that need a transparent background while targeting modern browsers. Keep a PNG master if you plan to edit the design later."
+  ],
+  "jpg-to-png": [
+    "Convert a JPEG photo into a PNG file. PNG avoids another lossy JPEG encoding step, but it cannot recover information already discarded by the source compression. PNG files may be larger for photographs. Treat this as a format conversion, not image restoration.",
+    "Use PNG when a design tool or document workflow requires that format, or when standardizing files for further editing. Preserve the original JPG for sharing when smaller file size matters."
+  ],
+  "jpg-to-webp": [
+    "Convert a JPEG photo to WEBP. WEBP may reduce file size at similar visual quality, but results vary with the image and encoder. The conversion does not add detail or improve resolution. Inspect textures, gradients and edges before publishing the file.",
+    "This is useful for blog images, portfolios and web applications that support WEBP. Keep a high-quality original for future editing, and test the output on the devices used by your audience."
+  ],
+  "png-to-ico": [
+    "Generate a 32 by 32 ICO favicon from a PNG image. This tool creates a single-size icon rather than a multi-resolution favicon package. A simple square source usually reads best at a small size. Preview the output at favicon scale because details that look clear when enlarged can disappear.",
+    "Developers can use the ICO as a basic browser tab icon in a prototype or small site. For production, provide additional sizes and test in browsers, bookmarks and pinned shortcuts."
+  ],
+  "compress-jpg-to-50kb": [
+    "Compress a JPG toward a 50 KB target. The compressor adjusts image quality and may reduce dimensions to approach the requested limit. It reports the actual achieved size; highly detailed photographs may not reach the exact target without visible trade-offs. Inspect the result at its intended display size.",
+    "Useful for application forms and portals with strict upload limits. Confirm whether the receiving service also specifies pixel dimensions or aspect ratio. Keep the original so you can try another target without losing quality."
+  ],
+  "compress-image-to-100kb": [
+    "Compress a supported image toward a target size in kilobytes. The tool creates a separate JPEG download and tries quality and dimension adjustments. It cannot guarantee that every source will reach the exact target. Review file size and visual quality before submitting the output. JPEG does not retain transparency.",
+    "Useful for profile pictures, document uploads and websites with size limits. Check the destination requirements first. When an image needs too much compression, cropping unused background may retain more useful detail than lowering quality repeatedly."
+  ],
+  "resize-image-for-passport": [
+    "Resize and crop a photo for a chosen print layout. This tool adjusts pixels and framing; it does not verify a person's pose, background, lighting, head size or compliance with government requirements. Rules vary by destination and application type, so check the current official specification before submitting.",
+    "This can prepare a draft image for an application or print workflow. It is not a certification of acceptance by a passport office, embassy or visa service. Keep the original photo for any required recropping."
+  ],
+  "cm-to-inches": [
+    "Convert centimetres to inches by dividing by 2.54, the exact international relationship between these length units. The display may round the result for readability, so retain more digits when precision matters. This is a length conversion; area and volume require different factors.",
+    "Useful for comparing clothing measurements, furniture plans, product dimensions and technical specifications. For example, 10 cm is about 3.937 inches. A converted value is only as accurate as the source measurement."
+  ],
+  "inches-to-cm": [
+    "Convert inches to centimetres by multiplying by 2.54. Decimal input is supported, and displayed values may be rounded for convenience. The conversion does not make an imprecise measurement more accurate, so retain the source and its measurement tolerance for technical work.",
+    "Useful for converting US product sizes, monitor dimensions, craft patterns and room measurements into metric units. For example, 12 inches is exactly 30.48 centimetres."
+  ],
+  "kg-to-lbs": [
+    "Convert kilograms to pounds using approximately 2.2046226218 pounds per kilogram. This is a mass conversion only; it does not determine fitness, shipping eligibility or a product's safe load rating. The displayed number is rounded to a useful precision.",
+    "Useful for luggage limits, parcel estimates, gym equipment and product labels that use pounds. Always check whether a technical specification describes mass or force."
+  ],
+  "lbs-to-kg": [
+    "Convert pounds to kilograms by dividing by approximately 2.2046226218. Decimal input is supported. This arithmetic conversion does not account for scale calibration, shipping restrictions or other measurement uncertainty.",
+    "Useful for luggage weights, product descriptions and exercise equipment specifications. For example, 10 pounds is approximately 4.536 kilograms. In technical settings, confirm whether the quantity is mass or force."
+  ],
+  "sq-ft-to-cents": [
+    "Convert square feet to land cents by dividing by 435.6. One land cent equals 435.6 square feet; the word cent here describes area, not money. The calculation does not establish boundaries, title area, legal ownership or property use.",
+    "Useful for comparing property advertisements that quote land area in square feet and cents. For example, 4,356 square feet is 10 cents. Verify legal descriptions and plot measurements with official survey documents and qualified professionals."
+  ],
+  "sq-m-to-sq-ft": [
+    "Convert square metres to square feet using approximately 10.7639104167 square feet per square metre. Area conversions use a squared relationship, not the linear factor used for length. The result is arithmetic and does not verify the boundary of a measured property.",
+    "Useful for comparing room sizes, floor plans, rental listings and commercial specifications. For example, 10 square metres is about 107.639 square feet. Preserve the original measurement and source."
+  ],
+  "json-to-csv": [
+    "Convert an array of JSON objects into comma-separated values. Object keys become columns, and nested values are flattened with dotted names. Arrays and inconsistent shapes may not fit a spreadsheet table cleanly. Review the generated data before opening it in another application.",
+    "Useful for taking structured API records into spreadsheet software for sorting, filtering and reporting. Check empty values, commas, line breaks and date-like strings because CSV does not preserve reliable field types."
+  ],
+  "csv-to-json": [
+    "Convert CSV text into an array of JSON objects. The first row supplies property names, while later rows become records. Quoted fields, embedded commas and escaped quote marks are supported. Check for duplicate headings and rows with missing or extra fields before relying on the result.",
+    "Useful for turning spreadsheet exports into data for scripts, APIs and application prototypes. CSV values are text-oriented, so inspect date, number and Boolean fields before using the JSON in a typed system."
+  ],
+  "ist-to-est": [
+    "Convert a date and time in India Standard Time to US Eastern Time. Eastern Time changes between standard time and daylight time, so the UTC offset depends on the date. A conversion can land on the previous calendar day; include the date when scheduling an event.",
+    "Useful for calls, webinars and project handoffs between India and the eastern United States. A meeting time may shift by an hour across seasons. Confirm a calendar invitation's timezone rather than relying on a written clock time."
+  ],
+  "url-encoder-decoder": [
+    "Encode or decode an individual URL component. Percent encoding represents reserved and non-ASCII characters as bytes. Use it for query values and path segments; encoding an entire URL can change separators such as colon, slash and question mark. Decode only content you trust.",
+    "Useful for building query strings, debugging API requests and inserting user-provided text into a URL parameter. Encode parameter values separately from the URL structure."
+  ],
+  "text-to-base64": [
+    "Encode UTF-8 text to Base64 or decode Base64 back into text. Base64 is a reversible representation, not encryption; anyone can decode it. It should never be treated as a way to protect passwords, tokens or personal information.",
+    "Useful for test data, data URLs and protocols that require text-safe representation. Developers may use it to inspect payloads or prepare small inline assets. Use encryption and secure transport for confidential content."
+  ],
+  "unix-timestamp-converter": [
+    "Convert Unix timestamps into readable dates or convert dates into timestamps. Unix time counts seconds from 1970-01-01 00:00:00 UTC; millisecond values are 1,000 times larger. Check which unit your source uses and state the timezone when sharing a converted date.",
+    "Useful when debugging logs, API payloads, database records and analytics events. A server timestamp can be translated into a human-readable date, but local display time may differ from UTC."
+  ],
+  "image-cropper": [
+    "Crop a selected image to a chosen width, height and position. Pixels outside the crop frame are removed; cropping does not increase source resolution. Preview the boundaries and keep the original in case you need another aspect ratio. Export behavior depends on the selected output settings.",
+    "Useful for profile thumbnails, website banners, product previews and consistent framing in presentations. Square avatars and wide banners usually need separate crops rather than stretching one image."
+  ],
+  "image-rotator": [
+    "Rotate an image in 90-degree steps or flip it horizontally or vertically. Preview the orientation before downloading. Export creates a new file and leaves the source unchanged. Large photographs may require additional browser memory while processing.",
+    "Useful for correcting sideways phone photographs, aligning scans and preparing mirrored artwork. Flipping an image also reverses text, logos and directional symbols, so inspect these carefully."
+  ],
+  "image-watermark": [
+    "Add custom text to an image and adjust its size and opacity. Place the mark where it is readable without covering essential content. A watermark can discourage casual reuse but cannot prevent copying or editing.",
+    "Useful for marking draft visuals, portfolio previews, social images and product catalogue pictures. Keep a clean source image separately so you can create new versions without repeated editing."
+  ],
+  "image-to-data-url": [
+    "Convert a local image into a Base64 data URL with a media-type prefix. Large images create long text strings and can increase HTML or CSS size. Resize or compress assets first where possible. Data URLs are convenient, but not automatically faster than separate image files.",
+    "Useful for small icons, prototypes and self-contained HTML examples. Production pages often benefit from separate optimized images that browsers can cache independently. Avoid committing private images into public repositories."
+  ],
+  "word-counter": [
+    "Count words, characters, sentences and paragraphs while you type or paste text. Reading time is estimated using an assumed reading pace, not measured from an individual's actual speed. Counting conventions vary for hyphenated terms, contractions, emoji and languages without spaces between words.",
+    "Useful for checking essay limits, article drafts, application statements, captions and scripts. Character counts help when a service imposes a length limit. For formal submissions, confirm whether headings, references or footnotes are included."
+  ],
+  "case-converter": [
+    "Transform text into uppercase, lowercase, title case or sentence case. Automatic casing cannot infer every proper noun, abbreviation, specialist term or language convention, so review names and acronyms after conversion. The tool changes capitalization rather than proofreading the text.",
+    "Useful for standardizing headings, imported lists, product labels and spreadsheet values. Save the source before transforming long content, especially when it contains brand names or initialisms."
+  ],
+  "remove-duplicate-lines": [
+    "Remove repeated lines while preserving the first occurrence and original order. Comparison behavior depends on the case-sensitivity setting. Whitespace and punctuation can make visually similar lines count as different entries, so inspect the output if spacing carries meaning.",
+    "Useful for cleaning keyword lists, tags, log excerpts and exported records before sorting or importing them. Ensure you have permission to process any personal data in a list."
+  ],
+  "text-sort-lines": [
+    "Sort a list of lines into natural alphabetical order. Numeric prefixes, punctuation and mixed-language text can be ordered differently by other applications. Sorting changes the sequence but does not remove duplicates or fix spelling, so retain a copy if the original order matters.",
+    "Useful for organizing names, filenames, inventory labels and keyword lists. One item per line makes it easier to inspect and copy the resulting sequence."
+  ],
+  "character-frequency": [
+    "Count the frequency of characters found in a text input. The result can reveal repeated symbols, spaces and letter patterns. Unicode characters such as combined accents or emoji may consist of several code units, so counts depend on the implementation's counting model.",
+    "Useful for inspecting text distributions, spotting unusual characters and testing encodings. This is exploratory counting rather than a linguistic analysis or identification of authorship."
+  ],
+  "json-validator": [
+    "Check JSON syntax with the browser's parser and view an error when the input is invalid. Valid JSON can be formatted for readability. Syntax validation does not confirm an API schema, required fields, security properties or application-specific business rules.",
+    "Useful for debugging configuration files, API responses and sample payloads. A document can be syntactically valid yet contain missing or incorrect values, so validate against the relevant schema too."
+  ],
+  "html-minifier": [
+    "Remove comments and compress some whitespace in simple HTML snippets. This lightweight minifier is not a full standards-aware optimizer. Whitespace inside preformatted content, inline scripts and sensitive markup may affect output, so review the rendered result after minification.",
+    "Useful for quick experiments and small static snippets. For complex production applications, use parser-aware build tooling with regression tests and source maps."
+  ],
+  "markdown-to-html": [
+    "Convert common Markdown headings and paragraphs into HTML. The lightweight converter does not implement every feature of the Markdown ecosystem. Review links, code fences, tables and embedded HTML because advanced syntax may not be represented as expected.",
+    "Useful for previewing simple documentation, notes and README text before using it on a website. Sanitize untrusted generated HTML before displaying it publicly."
+  ],
+  "xml-formatter": [
+    "Use browser-native parsing to check whether XML is well formed, then apply readable indentation. Well-formed XML may still violate a schema or contain incorrect business values. Formatting changes whitespace for readability and does not guarantee acceptance by a receiving service.",
+    "Useful for inspecting configuration files, feeds, SOAP messages and structured exports while debugging integrations. Keep an original when the exact whitespace or byte sequence matters."
+  ],
+  "yaml-json-converter": [
+    "Convert common YAML key-value mappings and scalar values into JSON. This implementation is not a complete YAML parser and does not support every advanced feature, such as anchors, tags or complex collections. Inspect the result before using it in an application.",
+    "Useful for moving basic configuration values into scripts or JSON-based tools. For deployment configuration and security-sensitive production settings, use a full YAML parser and schema validation."
+  ],
+  "percentage-change-calculator": [
+    "Compare an original value with a new value and express the difference relative to the starting value. A zero starting value needs special handling and cannot produce a conventional percentage change. Positive and negative results indicate increase and decrease respectively; verify which value is the baseline.",
+    "Useful for comparing prices, monthly totals and project metrics. Moving from 80 to 100 is a 25% increase. Percentage change differs from percentage-point change, which compares two percentages."
+  ],
+  "average-calculator": [
+    "Calculate mean, median, minimum, maximum and range from a list of numbers. The mean is affected by extreme values; the median identifies the middle after sorting. Review missing values and measurement units before interpreting a summary.",
+    "Useful for summarizing test results, measurements, delivery times and small datasets. Averages can hide variation, so consider sample size, outliers and data collection methods."
+  ],
+  "date-add-subtract-calculator": [
+    "Add or subtract a number of calendar days from a starting date. Calendar-day calculations are different from business-day schedules and official deadline rules. Check month boundaries, leap years and whether the receiving process counts the start date inclusively.",
+    "Useful for planning reminders, milestones, travel preparation and date offsets. For legal or contractual deadlines, confirm holidays, cut-off times and counting rules with the responsible authority."
+  ],
+  "gpa-calculator": [
+    "Calculate a credit-weighted grade-point average from course grade points and credits. Institutions may use different grading scales, repeat-course policies, rounding and credit definitions. Enter the values and formula supplied by your school; this estimate is not an official transcript.",
+    "Useful for estimating a semester or cumulative average and testing hypothetical course results. Compare the final value with your institution's official student portal before relying on it."
+  ],
+  "loan-affordability-calculator": [
+    "Estimate a possible loan principal from an affordable periodic payment, interest rate and term. The calculation depends on assumptions about fixed rates and regular payments and may exclude fees, taxes, insurance, rate changes and lender eligibility requirements.",
+    "Useful for an initial budget discussion or comparing hypothetical repayment scenarios. It is not a loan offer, approval decision or personal financial recommendation. Ask a lender for a full cost illustration."
+  ],
+  "fuel-cost-calculator": [
+    "Estimate trip fuel consumption and cost from distance, vehicle mileage and fuel price. Keep units consistent, such as kilometres with kilometres per litre or miles with miles per gallon. Real consumption changes with traffic, load, driving style, tyre pressure and road conditions.",
+    "Useful for planning road trips, comparing routes and splitting estimated fuel expenses among travellers. Try several mileage assumptions to see how congestion or a detour could affect the budget."
+  ],
+  "age-in-days-calculator": [
+    "Count elapsed calendar days between a birth date and a selected date. The result treats the start date as the starting point rather than automatically counting both endpoints. Confirm the dates and counting convention before using the figure.",
+    "Useful for milestone tracking and elapsed-time calculations. Official age, eligibility and legal status can follow special rules, so do not use a day count as a substitute for an authority's definition."
+  ],
+  "data-size-converter": [
+    "Convert data sizes using decimal units or binary units. Decimal prefixes use powers of 1,000, while binary units such as KiB and MiB use powers of 1,024. Confirm the convention used by a storage provider or operating system before comparing capacities.",
+    "Useful for understanding file sizes, storage limits, download estimates and memory specifications. A drive advertised in decimal gigabytes can appear smaller when software reports binary gibibytes."
+  ],
+  "temperature-converter": [
+    "Convert temperature values between Celsius, Fahrenheit and Kelvin. These scales use offsets as well as different step sizes, so the operation is not a simple multiplication. Negative Celsius values are valid, and Kelvin does not use a degree symbol.",
+    "Useful for weather information, lab notes, cooking references and equipment specifications. For scientific or safety-critical work, verify the required precision and instrument calibration."
+  ],
+  "speed-converter": [
+    "Convert speed between kilometres per hour, miles per hour and metres per second. The tool changes units but does not determine whether a speed is safe or lawful. Compare like-for-like measurements and follow local road rules.",
+    "Useful for comparing vehicle specifications, travel speeds, sports measurements and engineering data. For example, 100 km/h is approximately 62.14 mph."
+  ],
+  "volume-converter": [
+    "Convert litres, millilitres, US gallons and US cups. US customary units differ from some imperial measures, so confirm the standard used in a recipe or technical specification. Volume conversion does not account for ingredient density or convert volume to mass.",
+    "Useful for cooking quantities, beverage containers and fluid specifications. For recipes, grams and cups are not interchangeable without knowing the ingredient's density."
+  ],
+  "length-converter": [
+    "Convert linear lengths between metric and customary units such as metres, kilometres, centimetres, inches, feet and miles. Length conversions are not area or volume conversions; square and cubic measures need squared or cubed factors.",
+    "Useful for travel distances, construction notes, furniture, clothing and product specifications. Retain the source measurement's precision when comparing small differences."
+  ],
+  "weight-converter": [
+    "Convert mass values between kilograms, grams, pounds and ounces. Everyday usage often calls these weight units, while physics distinguishes mass from force. For technical work, verify whether the specification describes mass or force.",
+    "Useful for luggage, shipping estimates, food portions and comparing product specifications written in different measurement systems. Keep the units consistent in any calculation that follows."
+  ]
+}
