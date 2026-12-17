@@ -91,3 +91,13 @@ The reusable generators are:
 Run `node scripts/seo-generator.mjs --check` to inspect planned page updates or `node scripts/seo-generator.mjs --write` to apply them. Run `node scripts/generate-sitemap.mjs` to regenerate the sitemap.
 
 The ad containers are layout reservations only: they do not create AdSense ad units, guarantee revenue or provide legal consent. Configure a Google-certified CMP in the AdSense account for locations where Google's consent requirements apply. No code or content change can guarantee AdSense approval, search rankings, AI citations or a particular traffic volume.
+
+## IndexNow submission after deployment
+
+The repository includes a public IndexNow verification file at `/6c2f9a7e4d1b8f3a5c0e7d9b2a6f1c84.txt` and a manual sitemap submission script. After Cloudflare Workers Builds reports that the production deployment has completed, run:
+
+```bash
+node scripts/ping-indexnow.mjs
+```
+
+The script reads the live canonical sitemap and submits its URLs to IndexNow. It does not deploy the site and should not be run as a substitute for confirming that the production build is live. Google Search Console sitemap submission remains a separate step.
