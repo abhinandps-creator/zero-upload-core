@@ -102,3 +102,9 @@ Use the tool-specific page for exact supported input types, conversion behavior 
 - Sitemap: https://zeroupload.online/sitemap.xml
 
 The repository currently contains core image formats, text/data transformations, calculators and utility pages. It does not currently contain six 1,000-word editorial guides; do not infer that guide pages exist based on tool functionality.
+
+## IndexNow
+
+- Verification key file: https://zeroupload.online/6c2f9a7e4d1b8f3a5c0e7d9b2a6f1c84.txt
+- After a successful Cloudflare Workers Builds production deployment, the sitemap can be submitted manually with `node scripts/ping-indexnow.mjs` from the repository root.
+- IndexNow submission is a crawl-discovery signal, not a guarantee of indexing, ranking or traffic.
