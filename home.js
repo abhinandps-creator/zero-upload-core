@@ -1,5 +1,28 @@
 "use strict";
 (() => {
+  const navToggle = document.getElementById("mobileNavToggle");
+  const primaryNavigation = document.getElementById("primaryNavigation");
+  if (navToggle && primaryNavigation) {
+    const closeNavigation = () => {
+      navToggle.setAttribute("aria-expanded", "false");
+      primaryNavigation.classList.remove("is-open");
+    };
+    navToggle.addEventListener("click", () => {
+      const open = navToggle.getAttribute("aria-expanded") !== "true";
+      navToggle.setAttribute("aria-expanded", String(open));
+      primaryNavigation.classList.toggle("is-open", open);
+    });
+    primaryNavigation.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", closeNavigation);
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeNavigation();
+    });
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 720) closeNavigation();
+    });
+  }
+
   const search = document.getElementById("tool-search");
   const form = document.getElementById("tool-search-form");
   const clear = document.getElementById("clear-search");
