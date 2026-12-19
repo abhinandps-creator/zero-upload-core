@@ -13,7 +13,7 @@
 <meta charset="utf-8">
   <meta name="google-adsense-account" content="ca-pub-0162609664782344">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f8fc">
+  <meta name="theme-color" content="#101713">
   <title>ZeroUpload — Free Online Browser Tools, Converters & Calculators</title>
   <meta name="description" content="Use free online tools for image conversion, compression, text, data, unit conversion and everyday calculations. Supported operations run in your browser.">
   <meta name="robots" content="index,follow,max-image-preview:large">
@@ -50,8 +50,10 @@
   <!-- End Google Tag Manager (noscript) -->
   <header class="top">
     <div class="wrap">
-      <a class="brand" href="/" aria-label="ZeroUpload home">Zero<i>Upload</i><span class="brand-mark" aria-hidden="true">.</span></a>
-      <nav aria-label="Primary navigation"><a href="/#tools">All tools</a><a href="/developer-tools/">Developer tools</a><a href="/calculators/">Calculators</a><a href="/how-it-works/">How it works</a><a href="/about/">About</a></nav>
+      <a class="brand" href="/" aria-label="ZeroUpload home"><span class="brand-symbol">Z<span>.</span></span><span class="brand-word">Zero<span>Upload</span></span></a>
+      <button class="mobile-nav-toggle" id="mobileNavToggle" type="button" aria-expanded="false" aria-controls="primaryNavigation" aria-label="Open navigation"><span></span><span></span><span></span></button>
+      <nav id="primaryNavigation" aria-label="Primary navigation"><a href="/#tools">All tools</a><a href="/developer-tools/">Developer tools</a><a href="/calculators/">Calculators</a><a href="/how-it-works/">How it works</a><a href="/about/">About</a><a class="nav-privacy" href="/privacy/">Privacy</a></nav>
+      <a class="nav-cta" href="#tools">Explore tools <span aria-hidden="true">↗</span></a>
     </div>
   </header>
 
@@ -59,13 +61,13 @@
     <section class="home-hero">
       <div class="wrap home-hero__inner">
         <div class="home-hero__copy">
-          <span class="hero-eyebrow"><span class="hero-eyebrow__dot"></span> PRIVATE BY DESIGN · BROWSER-BASED</span>
-          <h1>Useful tools.<br><span>No conversion uploads.</span></h1>
-          <p class="hero-lead">Convert images, format text and data, and calculate everyday values with free tools that run directly in your browser.</p>
+          <span class="hero-eyebrow"><span class="hero-eyebrow__dot"></span> PRIVATE BY DESIGN <i></i> BROWSER-BASED</span>
+          <h1>Less busywork.<br><span>More done in your browser.</span></h1>
+          <p class="hero-lead">A focused workspace for developers, creators and everyday problem-solvers. Convert files, inspect data, format text and calculate with tools that run on your device.</p>
           <form class="hero-search" id="tool-search-form" role="search">
             <label class="sr-only" for="tool-search">Search all tools</label>
             <span class="hero-search__icon" aria-hidden="true">⌕</span>
-            <input id="tool-search" type="search" placeholder="What do you need to do?" autocomplete="off">
+            <input id="tool-search" type="search" placeholder="Search 70+ tools — JSON, image resize, GST…" autocomplete="off">
             <button type="submit">Find a tool <span aria-hidden="true">→</span></button>
             <button class="hero-search__clear" id="clear-search" type="button" hidden aria-label="Clear search">×</button>
           </form>
@@ -74,29 +76,35 @@
             <span><b aria-hidden="true">✓</b> No conversion server</span>
             <span><b aria-hidden="true">✓</b> Free to use</span>
           </div>
+          <div class="hero-shortcuts" aria-label="Popular starting points"><span>START HERE</span><a href="/developer-tools/">Developer toolkit</a><a href="/calculators/">Calculators</a><a href="/image-converters/">Image converters</a></div>
         </div>
-
         <aside class="privacy-card" aria-label="How private processing works">
-          <div class="privacy-card__top"><span class="privacy-card__pulse"></span> LOCAL PROCESSING</div>
-          <div class="privacy-card__symbol" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="7" y="8" width="34" height="31" rx="8" stroke="currentColor" stroke-width="2"/><path d="M16 19h16M16 25h10M16 31h7" stroke="#71E4D0" stroke-width="2.5" stroke-linecap="round"/><path d="m29 29 3 3 6-7" stroke="#A9B8FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 5h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
-          <h2>Supported tools process files in your browser.</h2>
-          <p>Supported tool operations run in your browser, and selected files are not sent to a ZeroUpload conversion server. The website loads page assets and some public libraries. See our Privacy Policy for details.</p>
-          <div class="local-flow" aria-label="File to browser to result">
-            <span>Your file</span><b aria-hidden="true">→</b><span>Your browser</span><b aria-hidden="true">→</b><span>Your result</span>
-          </div>
-          <p class="privacy-card__note">Format support and available device memory can vary by browser.</p>
+          <div class="privacy-card__top"><span class="privacy-card__pulse"></span> LOCAL-FIRST WORKSPACE <span class="privacy-card__index">01 / 03</span></div>
+          <div class="privacy-card__symbol" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="7" y="8" width="34" height="31" rx="8" stroke="currentColor" stroke-width="2"/><path d="M16 19h16M16 25h10M16 31h7" stroke="#C4F36A" stroke-width="2.5" stroke-linecap="round"/><path d="m29 29 3 3 6-7" stroke="#A78BFA" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 5h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <div class="privacy-card__label">YOUR FILE STAYS WITH YOU</div>
+          <h2>Work on files without sending them to a conversion server.</h2>
+          <p>Supported operations run in your browser. ZeroUpload does not operate a file-processing upload server. Normal website requests and optional public libraries still use the network.</p>
+          <div class="local-flow" aria-label="File to browser to result"><span>Your file</span><b aria-hidden="true">→</b><span>Your browser</span><b aria-hidden="true">→</b><span>Your result</span></div>
+          <p class="privacy-card__note">Capabilities vary by browser, format and available device memory.</p>
         </aside>
       </div>
       <div class="wrap hero-metrics" aria-label="Directory overview">
         <div><strong id="tool-count">74</strong><span>tools and toolkits</span></div>
         <div><strong id="category-count">10</strong><span>tool categories</span></div>
-        <div><strong>In-browser</strong><span>processing by design</span></div>
+        <div><strong>Local-first</strong><span>processing by design</span></div>
       </div>
     </section>
 
     
-</div>
 
+    <section class="workflow-rail wrap" aria-labelledby="workflow-title">
+      <div class="workflow-rail__heading"><span class="section-kicker">PICK A WORKFLOW</span><h2 id="workflow-title">A good place to start.</h2><p>Jump straight into a focused toolkit.</p></div>
+      <div class="workflow-rail__cards">
+        <a href="/developer-tools/" class="workflow-card"><span class="workflow-card__icon">&lt;/&gt;</span><span><strong>Build &amp; inspect</strong><small>JSON, JWT, regex, hashes and more</small></span><b aria-hidden="true">↗</b></a>
+        <a href="/calculators/" class="workflow-card"><span class="workflow-card__icon">∑</span><span><strong>Calculate &amp; compare</strong><small>GST, EMI, percentage and everyday math</small></span><b aria-hidden="true">↗</b></a>
+        <a href="/image-converters/" class="workflow-card"><span class="workflow-card__icon">▧</span><span><strong>Convert &amp; compress</strong><small>Image formats and file-size tools</small></span><b aria-hidden="true">↗</b></a>
+      </div>
+    </section>
     <section class="wrap section category-hub-links" aria-labelledby="category-hubs"><div class="directory-heading"><div><span class="section-kicker">EXPLORE BY CATEGORY</span><h2 id="category-hubs">Browse tool categories</h2><p>Find focused collections of browser-based utilities.</p></div></div><div class="grid"><a class="card" href="/developer-tools/"><strong>Developer tools</strong><small>Browse developer tools and related tools.</small></a><a class="card" href="/calculators/"><strong>Calculators</strong><small>Browse calculators and related tools.</small></a><a class="card" href="/image-converters/"><strong>Image converters</strong><small>Browse image converters and related tools.</small></a><a class="card" href="/image-compression/"><strong>Image compression</strong><small>Browse image compression and related tools.</small></a><a class="card" href="/image-resizing/"><strong>Image resizing</strong><small>Browse image resizing and related tools.</small></a><a class="card" href="/image-editing/"><strong>Image editing</strong><small>Browse image editing and related tools.</small></a><a class="card" href="/unit-converters/"><strong>Unit converters</strong><small>Browse unit converters and related tools.</small></a><a class="card" href="/data-converters/"><strong>Data conversion</strong><small>Browse data conversion and related tools.</small></a><a class="card" href="/text-utilities/"><strong>Text utilities</strong><small>Browse text utilities and related tools.</small></a><a class="card" href="/time-converters/"><strong>Time conversion</strong><small>Browse time conversion and related tools.</small></a></div></section>
 <section class="directory-section wrap" id="tools">
       <div class="directory-heading">
