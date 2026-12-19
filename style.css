@@ -165,3 +165,20 @@ nav a:hover, nav a[aria-current="page"] { color: var(--zu-primary); background: 
 .faq{border-color:#e9ecf4}
 .footer{background:#fff;border-top-color:#e7eaf2}
 @media(max-width:720px){.intro{padding-top:12px}.panel{border-radius:18px}.crumb{padding-top:18px}}
+
+
+/* AdSense empty-slot collapse: keep ad markup and loader intact. */
+.ad-slot:empty,.dw-ad-slot:empty,.ad-container:empty,.ads-container:empty,.advertisement-slot:empty,[data-ad-wrapper]:empty,
+.ad-slot:not(:has(ins.adsbygoogle[data-ad-status="filled"])),
+.dw-ad-slot:not(:has(ins.adsbygoogle[data-ad-status="filled"])),
+.ad-container:not(:has(ins.adsbygoogle[data-ad-status="filled"])),
+.ads-container:not(:has(ins.adsbygoogle[data-ad-status="filled"])),
+.advertisement-slot:not(:has(ins.adsbygoogle[data-ad-status="filled"])),
+[data-ad-wrapper]:not(:has(ins.adsbygoogle[data-ad-status="filled"])),
+:where(div,section,aside):has(> ins.adsbygoogle:not([data-ad-status="filled"])) {
+ display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:none!important;background:transparent!important;
+}
+ins.adsbygoogle:not([data-ad-status="filled"]){display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:none!important}
+.ad-slot:has(ins.adsbygoogle[data-ad-status="filled"])::before,.dw-ad-slot:has(ins.adsbygoogle[data-ad-status="filled"])::before,:where(div,section,aside):has(> ins.adsbygoogle[data-ad-status="filled"])::before{
+ content:"ADVERTISEMENT";display:block;flex:0 0 100%;width:100%;margin:0 0 6px;color:#89939e;font:600 9px/1.4 system-ui,sans-serif;letter-spacing:.12em;text-align:center;
+}
